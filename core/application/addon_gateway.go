@@ -23,6 +23,7 @@ import (
 	"github.com/mudler/LocalAI/core/services/addons/apps"
 	"github.com/mudler/LocalAI/core/services/addons/artifacts"
 	"github.com/mudler/LocalAI/core/services/addons/backendlib"
+	"github.com/mudler/LocalAI/core/services/addons/brandlayer"
 	"github.com/mudler/LocalAI/core/services/addons/gateway"
 	"github.com/mudler/LocalAI/core/services/addons/hostops"
 	"github.com/mudler/LocalAI/core/services/addons/modelsprobe"
@@ -147,6 +148,8 @@ func (a *Application) newAddonHostOps(m *addons.Manager, limits contract.Limits)
 	broker.SetSystemAdminCheck(addonSystemAdminCheck(a.authDB, a.AddonOwnershipMode()))
 	broker.DisableSystem(addonSystemRefusal(a.applicationConfig))
 	broker.SetCandidate(m.CandidateGeneration)
+	// The install checks the verified manifest against what this deployment can run.
+	m.SetOperationRefusal(broker.OperationRefusal)
 	return &addonruntime.HostOps{Broker: broker, InFlight: in, Authority: a.addonAuthority()}
 }
 
@@ -347,7 +350,8 @@ func addonSystemAdminCheck(db *gorm.DB, mode string) func(actor contract.Actor) 
 	}
 }
 
-// addonSystemRefusal is why this deployment runs no System operation, or "".
+// addonSystemRefusal is why this deployment runs no node-bound System
+// operation, or "".
 // They change the one node they run on, as the preinstall file does.
 func addonSystemRefusal(c *config.ApplicationConfig) string {
 	if c.Distributed.Enabled || c.Addons.IsFrontend() || c.Addons.DedicatedOwner {
@@ -469,6 +473,10 @@ func (a *Application) startAddonGateway() error {
 			MaxBytes: cfg.BackendMaxBytes, RequireIntegrity: a.applicationConfig.RequireBackendIntegrity,
 		}
 		go a.runLibraryRefresh(a.applicationConfig.Context)
+		// A frontend shows the branding layer of the owner, from memory.
+		remote := brandlayer.NewRemote(a.fetchBranding)
+		a.applicationConfig.BrandingLayer = remote
+		go remote.Run(a.applicationConfig.Context)
 		go a.runModelsProbe(a.applicationConfig.Context)
 		return nil
 	}
@@ -487,6 +495,11 @@ func (a *Application) startAddonGateway() error {
 	}
 	g.HostSettings = a.addonHostSettings
 	g.Credentials = credentialSource{a}
+	// Frontends read the layer from the owner. A nil manager must not become
+	// a non-nil interface: the owner would then advertise a route it cannot serve.
+	if a.addonBranding != nil {
+		g.Branding = a.addonBranding
+	}
 	g.HostSettingsAdmin = func(ctx context.Context, actor contract.Actor) error {
 		if mode == auth.AddonModeLocalOwner {
 			return auth.ValidateLocalOwnerActor(actor)

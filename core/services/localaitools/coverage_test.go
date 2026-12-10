@@ -53,6 +53,7 @@ var toolToHTTPRoute = map[string]string{
 	ToolGetRouterDecisions:        "GET /api/router/decisions",
 	ToolGetRouterCorpusStats:      "GET /api/router/:name/corpus/stats",
 	ToolGetPromptCache:            "GET /api/prompt-cache",
+	ToolStorageStatus:             "GET /api/storage (action status), POST /api/storage/reclaim with dry_run true (action plan)",
 	ToolListAliases:               "GET /api/aliases",
 	ToolListUserAddons:            "GET /api/auth/admin/users + GET /api/auth/admin/features",
 	ToolListSharedFolders:         "GET /api/chats/admin/shared-folders",
@@ -98,6 +99,7 @@ var toolToHTTPRoute = map[string]string{
 	ToolSeedRouterCorpus:         "POST /api/router/:name/corpus",
 	ToolClearRouterCorpus:        "DELETE /api/router/:name/corpus",
 	ToolClearPromptCache:         "POST /api/prompt-cache/clear",
+	ToolReclaimStorage:           "POST /api/storage/reclaim (dry_run false)",
 	ToolCreateSharedFolder:       "POST /api/chats/admin/shared-folders",
 	ToolRenameSharedFolder:       "PATCH /api/chats/admin/shared-folders/:id",
 	ToolDeleteSharedFolder:       "DELETE /api/chats/admin/shared-folders/:id",
@@ -271,6 +273,9 @@ var adminRoutesWithoutTool = map[string]string{
 	"POST /api/settings (chats_vision_model)":         "the helper model of describe_image: set in Settings > Agents, with the model picker",
 	"POST /api/settings (chats_transcription_model)":  "the helper model of transcribe_audio: set in Settings > Agents, with the model picker",
 	"GET /api/nodes/:id/limits":                       "the effective limits of a node: set_node_limits returns them after a change; read on the Nodes page",
+	"GET /api/nodes/:id/history":                      "an in-memory chart series of one node (a point every 30 s for an hour): read on the Nodes page, of no use to a chat",
+	"GET /api/nodes/summary":                          "cluster totals of the live telemetry: read on the Nodes page",
+	"GET /api/resources/history":                      "an in-memory chart series of this machine: read on the Operate page",
 }
 
 // allKnownTools is the union of expectedFullCatalog (defined in

@@ -157,6 +157,27 @@ installs also go through the owner: a frontend follows the owner's sources and
 installs backends on its own node. See
 [Running the owner as its own workload]({{% relref "/addons/contract-reference/owner#running-the-owner-as-its-own-workload" %}}).
 
+**What works with add-ons in this setup.** The owner holds the state that add-ons
+write: the registry credentials, the branding layer and the setup state. They run
+on the owner in every topology, and a frontend shows the result. A frontend reads
+the branding layer from the owner and applies a change within about 15 seconds
+(see [Owner forwarding]({{% relref "/addons/contract-reference/owner-forwarding#the-branding-route" %}})).
+The setup page opens for an administrator on any frontend. These operations work
+on one node only, so they are not available: `system.info`, `models.recommend`,
+`models.install`, `models.status`, `backends.list`, `backends.install`,
+`backends.upgrade`, `backends.status`, `settings.updates.get` and
+`settings.updates.set`. The install dialog lists them as not available. An
+add-on that requires one cannot be installed here. See
+[Host operations]({{% relref "/addons/contract-reference/host-operations#what-an-add-on-gets-when-an-operation-is-not-available" %}}).
+
+**Private sources.** A signed add-on can declare a library source of its own, and
+the owner can hold a credential for it. A frontend does not register the fixed
+sources that signed add-ons declare. The owner does not send credentials to
+frontends or workers, so a source that needs one is read by the owner only. If a
+frontend cannot read a gallery, it skips that gallery with a warning in the log and
+lists the others. The web UI names the skipped galleries on the Models and
+Backends pages. See [the gallery listing]({{% relref "/models#how-to-install-a-model-from-the-repositories" %}}).
+
 The owner must join distributed mode with the same `--nats-url`, registration token
 and PostgreSQL database as the frontends. Then it takes part in the leader locks and
 sends model loads to the workers. An owner without these settings loads models in its
@@ -542,12 +563,19 @@ This worker holds one route: the WebSocket tunnel to the frontend. Add `--nats-u
 | `--advertise-http-addr` | `LOCALAI_ADVERTISE_HTTP_ADDR` | *(auto)* | HTTP address the frontend uses for file transfer |
 | `--ephemeral-staging-byte-limit` | `LOCALAI_EPHEMERAL_STAGING_BYTE_LIMIT` | `0` (automatic) | Maximum bytes held by request-input staging across the worker's HTTP staging directory and S3 cache. Automatic mode uses the smaller of 10 GiB and 10% of filesystem capacity. |
 | `--ephemeral-staging-min-free-bytes` | `LOCALAI_EPHEMERAL_STAGING_MIN_FREE_BYTES` | `0` (automatic) | Free filesystem space preserved while staging request inputs. Automatic mode uses the larger of 1 GiB and 5% of filesystem capacity. |
+| `--reclaim-interval` | `LOCALAI_RECLAIM_INTERVAL` | `10m` | Time between the storage reclaim checks of this worker. At least `10s`. See [Storage Reclaim]({{%relref "/administration/storage-reclaim#staged-files-staging" %}}) |
+| `--reclaim-staging-enabled` | `LOCALAI_RECLAIM_STAGING_ENABLED` | `false` | Delete the least recently used staged output files of this worker when a limit is passed. Also gives the sweep of stale output files the same time to live |
+| `--reclaim-staging-max-size` | `LOCALAI_RECLAIM_STAGING_MAX_SIZE` | *(empty)* | Most space the staged output files may use, such as `10GB`. Empty is no cap |
+| `--reclaim-staging-min-free` | `LOCALAI_RECLAIM_STAGING_MIN_FREE` | none | Free disk space to keep: a percentage (`10%`) or an amount (`50GB`). `0` is none |
+| `--reclaim-staging-ttl` | `LOCALAI_RECLAIM_STAGING_TTL` | `6h` | Delete staged output files not used for this long, such as `1h`. `0` is none |
+| `--reclaim-staging-policy` | `LOCALAI_RECLAIM_STAGING_POLICY` | `lru` | Order of deletion. Only `lru` is supported |
 | `--register-to` | `LOCALAI_REGISTER_TO` | *(empty)* | Frontend URL for self-registration. Required unless `--join` is given |
 | `--join` | `LOCALAI_JOIN` | *(empty)* | Join the cluster over P2P with a worker invite link instead of `--register-to` and a registration token. See [Workers over P2P](#workers-over-p2p) |
 | `--p2p-identity` | `LOCALAI_P2P_IDENTITY` | `<models path>/../data/p2p/identity.key` | Key file of the P2P identity of the worker: of a worker that joins with `--join`, and of the host that [model-split workers]({{% relref "/administration/p2p-model-split" %}}#distributed-mode) attached to this node connect to. Keep it: the frontend knows the worker by it |
 | `--split-server` | `LOCALAI_SPLIT_SERVER` | `false` | Declare this worker a split server: it may serve [model-split workers]({{% relref "/administration/p2p-model-split" %}}#split-servers). An administrator can also turn it on or off on the Workers page; that choice wins over the flag |
 | `--p2p-listen` | `LOCALAI_P2P_LISTEN_MADDRS` | TCP and QUIC on every interface, random ports | Listen addresses of the P2P host of the worker. Model-split workers attached to this node connect to it; a fixed, open port gives them a direct path |
-| `--p2p-bootstrap` | `LOCALAI_P2P_BOOTSTRAP_PEERS_MADDRS` | *(public bootstrap peers)* | Peers the P2P host connects to at start, addresses that end in `/p2p/<peer ID>` |
+| `--p2p-bootstrap` | `LOCALAI_P2P_BOOTSTRAP_PEERS_MADDRS` | *(public bootstrap peers while the public DHT is on)* | Peers the P2P host connects to at start, addresses that end in `/p2p/<peer ID>` |
+| `--p2p-no-public-dht` | `LOCALAI_P2P_NO_PUBLIC_DHT` | `false` | Do not use the public DHT, which finds public relays for hole punching, in the P2P host of the worker: of a worker that joins with `--join`, and of a [split server]({{% relref "/administration/p2p-model-split" %}}#split-servers) |
 | `--allow-open-relay` | `LOCALAI_ALLOW_OPEN_RELAY` | `false` | With `--join`: redeem an invite that names an open relay, which anyone can use |
 | `--node-name` | `LOCALAI_NODE_NAME` | hostname | Human-readable node name |
 | `--registration-token` | `LOCALAI_REGISTRATION_TOKEN` | *(empty)* | Shared registration token of the frontend, if it has one. Used to register only |
@@ -820,6 +848,123 @@ equivalents:
 idle cores = cpu_logical_cores * (1 - cpu_usage_percent / 100)
 ```
 
+### Throughput, latency, power and GPU telemetry
+
+`GET /api/nodes` and `GET /api/nodes/:id` carry an optional `telemetry` object
+for each node. Every field is optional. A field that has no reading is left
+out, and the Workers page shows a dash. LocalAI never estimates a value.
+
+| Field | Meaning | Window |
+|-------|---------|--------|
+| `tokens_per_second` | Tokens generated per second by all models of the node | Last 10 s |
+| `prompt_tokens_per_second` | Prompt tokens processed per second | Last 10 s |
+| `ttft_p50_ms`, `ttft_p95_ms` | Time to first token, 50th and 95th percentile, in milliseconds | Last 5 min |
+| `gpu_utilization_percent` | GPU utilisation, 0 to 100. The highest value of all GPUs | Last reading |
+| `power_watts` | GPU power draw. The sum over all GPUs of the node. Shown as **GPU power** | Last reading |
+| `gpu_temperature_c` | GPU temperature. The highest value of all GPUs | Last reading |
+| `sampled_at` | Time of the newest reading (RFC 3339) | |
+
+Each loaded model of `GET /api/nodes/:id/models` and
+`GET /api/nodes/models` has an optional `tokens_per_second` next to
+`in_flight`.
+
+A request is counted when it finishes. The windows are short, so a node that
+served a request a minute ago shows a dash for the rates and still shows the
+time to first token. The Workers page names both windows under the readings.
+
+**Several frontends.** A heartbeat reaches one frontend, and a request is
+measured by the frontend that serves it. Each frontend publishes what it
+observes on the [broadcast bus](#the-broadcast-buses) (NATS, or PostgreSQL
+without it) and applies what the others publish, so all of them show the same
+readings and history. The messages go out at most twice a second, and
+publishing never delays a request. Delivery is not guaranteed and nothing is
+replayed: a frontend that starts, restarts or loses the bus has no readings and
+no history for that time.
+
+**Where the numbers come from.** The frontend measures throughput and latency
+on each request that it sends to a backend on a worker, from the token counts
+and timings that the backend returns. For a streamed request the time to first
+token is the time to the first reply with content. For a request that is not
+streamed it is the prompt processing time that the backend reports. A backend
+that returns no timings adds nothing. The worker reads the GPU and sends the
+readings in its heartbeat, so you need no change to the backends.
+
+**Power is the reading of the worker itself.** It is what the GPU driver
+reports for the GPU. It is not the power of the whole machine and not an
+estimate. A GPU that reports "N/A" or "Not Supported" for a field gives no
+value for that field.
+
+| Platform | Reported |
+|----------|----------|
+| Linux or Windows with an NVIDIA GPU and `nvidia-smi` | Utilisation, power and temperature (only the fields that the GPU supports) |
+| NVIDIA multi-GPU node | Power is the sum, temperature and utilisation are the highest value |
+| Apple silicon | Not reported yet. The fields are left out |
+| NVIDIA Jetson or another board without `nvidia-smi` | Not reported yet. The fields are left out |
+| AMD, Intel, Vulkan | Not reported yet. The fields are left out |
+| Any platform | Tokens per second and time to first token, when the backend returns timings |
+
+A worker from a release that does not send GPU readings still shows throughput
+and latency. A frontend from a release that does not know the fields ignores
+them.
+
+**History.** `GET /api/nodes/:id/history?window=1h` returns the last points of
+a node, oldest first:
+
+```json
+{
+  "interval_seconds": 30,
+  "points": [
+    {
+      "ts": "2026-12-09T10:00:00Z",
+      "tokens_per_second": 41.5,
+      "power_watts": 212.5,
+      "gpu_utilization_percent": 88,
+      "vram_used_percent": 61.2
+    }
+  ]
+}
+```
+
+Each point covers 30 seconds of the clock and `ts` is the end of that time. The
+interval that is still running has no point yet. `tokens_per_second` is the
+tokens generated in the 30 seconds divided by the time in them in which at
+least one request was generating, so a short request is not lost. It is `0`
+when the frontend saw the node and nothing generated. It is `null` for a time
+in which a backend that returns no generation timings served a request, or a
+request failed or was cancelled after it produced output. A time in which the
+node was not observed, because it was offline or the frontend had not started,
+has no point. A request is counted when it finishes, so the points of a running
+generation read `0` until then and are filled in at the end. The other values
+are the average of the readings of the 30 seconds.
+
+`window` is a duration such as `15m` or `1h`. A longer window is cut to one
+hour, and a value that is not a duration gives 400. A value that was not known
+at that time is `null`. An unknown node gives 404. The route needs admin
+authentication.
+
+`GET /api/nodes/summary` adds up the healthy nodes. The node list is a plain
+array, so the totals have their own route:
+
+```json
+{
+  "total_tokens_per_second": 83,
+  "total_power_watts": 425,
+  "power_reporting_nodes": 2,
+  "nodes": 3
+}
+```
+
+`total_tokens_per_second` and `total_power_watts` are left out when no node
+reports them. Compare `power_reporting_nodes` with `nodes` to see if a power
+total misses some nodes.
+
+**State and frontends.** The readings and the history live in the memory of the
+frontend, one point every 30 s for one hour for each node. They are not written
+to the database and are empty after a restart. They are per frontend: a
+heartbeat reaches one frontend, and each frontend measures the requests that it
+serves itself. With several frontends, a node shows what the frontend that you
+ask has seen. The data of a node is dropped when the node is removed.
+
 ### Node Labels
 
 Workers can declare labels at startup for scheduling constraints:
@@ -895,6 +1040,8 @@ Used by the WebUI and admin API consumers. Requires admin authentication.
 | `GET` | `/api/nodes/:id` | Get a single worker by ID |
 | `GET` | `/api/nodes/:id/models` | List models loaded on a worker |
 | `GET` | `/api/nodes/models` | List loaded model replicas on healthy workers |
+| `GET` | `/api/nodes/summary` | Cluster totals of the [telemetry](#throughput-latency-power-and-gpu-telemetry): tokens per second and power |
+| `GET` | `/api/nodes/:id/history` | The telemetry history of a worker: a point every 30 s, up to one hour (`?window=15m`) |
 | `DELETE` | `/api/nodes/:id` | Admin-delete a worker |
 | `POST` | `/api/nodes/:id/drain` | [Drain](#draining-a-node) a worker. `?force=true` removes its models at once; `?timeout=15m` sets the deadline. Answers with `status`, `immediate`, `drain_deadline` and `leaving_replicas` |
 | `POST` | `/api/nodes/:id/resume` | Cancel the drain of a worker: it is `healthy` again and its models stay |

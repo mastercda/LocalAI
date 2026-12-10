@@ -119,6 +119,15 @@ In distributed mode these are cluster settings, like the memory settings: they a
 
 The block also shows the size of the cache, the free disk, the cap in effect and the state of each node, and a **Clear** button that deletes the cache of every user and model.
 
+### Storage Reclaim Settings
+
+LocalAI can delete the least recently used models, generated files and staged files when a storage limit is passed. It is off by default. See [Storage Reclaim]({{%relref "/administration/storage-reclaim" %}}) for the categories, the limits and how they work together.
+
+- **Interval** (`reclaim_interval`): time between checks (default: `10m`, at least `10s`)
+- Per category (`models`, `outputs`, `staging`): `reclaim_<category>_enabled` (default: off), `reclaim_<category>_max_size` (such as `200GB`), `reclaim_<category>_min_free` (`10%` or `50GB`), `reclaim_<category>_ttl` (such as `7d`) and `reclaim_<category>_policy` (only `lru`)
+
+Each frontend keeps these settings for its own disk, in its own `runtime_settings.json`, and they apply at the next check without a restart.
+
 ### Performance Settings
 
 - **Threads**: Number of threads used for parallel computation (recommended: number of physical cores)
@@ -228,9 +237,10 @@ The **Tools** tab lists the built-in chat tools, from `GET /api/chats/admin/tool
   - `chats_trigger_run_limit` (a duration from `1m` to `24h`, default `15m`): the longest one trigger run may take. A longer run is stopped and fails. A trigger can set a shorter time limit of its own (`run_limit`); this setting is the ceiling, so a trigger that asks for more runs at this one. A change applies to the runs that start after it and to the check of a run that is found running after a restart.
   - `chats_trigger_max_per_user` (1 to 1000, default 50): how many triggers a user may have. A user who has more keeps them but cannot add another.
   - `chats_trigger_max_daily_cap` (1 to 1000, default 1000): the highest daily limit one trigger may have. A trigger with a higher limit runs at this one.
+- **Agent runs at once** (`chats_agent_runs_at_once`, 1 to 1000, default 32, applies at once): the most runs of saved agents that may go at the same time on the whole server, from chats, triggers and add-ons, for all people. A further run waits until one ends (see [Runs at once]({{% relref "/features/chats-and-agents/chats-agents#runs-at-once" %}})). It is also the highest number an agent's own **Runs at once** can be set to. In a cluster the count is read from the shared database, so every frontend sees the same number.
 - **Agent runs of add-ons** (apply at once; see [`agent.run`]({{% relref "/addons/contract-reference/host-operations" %}})). The limits are per delegation, that is, per person and add-on, and all the agents that the person lets the add-on run share them:
-  - `chats_addon_runs_per_hour` (1 to 1000, default 120): how many runs the add-on may start in an hour.
-  - `chats_addon_runs_at_once` (1 to 32, default 4): how many of those runs may be going at once.
+  - `chats_addon_runs_per_hour` (1 to 1000, default 120): how many runs the add-on may start in an hour. A run that waits for a free place counts when it starts.
+  - `chats_addon_runs_at_once` (1 to 32, default 4): how many of those runs may be going at once for one person and one add-on. It works inside `chats_agent_runs_at_once` and inside the agent's own limit: the lowest number decides.
 - **Direct tool calls of add-ons** (apply at once; see [`tool.call`]({{% relref "/addons/contract-reference/host-operations#toolcall-feature-level-25" %}})), per delegation:
   - `chats_addon_tool_calls_per_hour` (1 to 10000, default 600): how many reading tools the add-on may call in an hour.
   - `chats_addon_tool_calls_at_once` (1 to 32, default 4): how many of those calls may be going at once.

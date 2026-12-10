@@ -84,10 +84,12 @@ func (h *loadHistory) setTotalVRAM(nodeID string, total uint64) {
 
 // recordLoad samples one heartbeat: the used share of VRAM on a node that
 // reports it, otherwise the CPU usage. A beat with neither adds nothing, so an
-// older worker simply has no history.
-func (r *NodeRegistry) recordLoad(ctx context.Context, nodeID string, update *HeartbeatUpdate) {
+// older worker simply has no history. It returns the used share of VRAM in
+// percent, or nil when the beat does not give it, and the sample it added to the
+// load history, or nil when it added none.
+func (r *NodeRegistry) recordLoad(ctx context.Context, nodeID string, update *HeartbeatUpdate) (vram, load *float64) {
 	if update == nil {
-		return
+		return nil, nil
 	}
 	if update.TotalVRAM != nil && *update.TotalVRAM > 0 {
 		r.loadHist.setTotalVRAM(nodeID, *update.TotalVRAM)
@@ -106,11 +108,15 @@ func (r *NodeRegistry) recordLoad(ctx context.Context, nodeID string, update *He
 		}
 		if total > 0 {
 			free := min(*update.AvailableVRAM, total)
-			r.loadHist.add(nodeID, float64(total-free)/float64(total)*100)
+			used := float64(total-free) / float64(total) * 100
+			r.loadHist.add(nodeID, used)
+			return &used, &used
 		}
-		return
+		return nil, nil
 	}
 	if update.CPUUsagePercent != nil {
 		r.loadHist.add(nodeID, *update.CPUUsagePercent)
+		return nil, update.CPUUsagePercent
 	}
+	return nil, nil
 }

@@ -1255,7 +1255,7 @@ const docTemplate = `{
                         }
                     },
                     "409": {
-                        "description": "revision_conflict or approval_stale",
+                        "description": "revision_conflict, approval_stale or operation_unavailable",
                         "schema": {
                             "$ref": "#/definitions/addons.AddonErrorResponse"
                         }
@@ -1271,7 +1271,7 @@ const docTemplate = `{
         },
         "/api/addons/host-grants/preview": {
             "post": {
-                "description": "Administrators only (an administrator's session or API key). The owner resolves and stages the release, reads the verified manifest of the staged package, computes the answer against the policy and discards the stage. Returns the digest of the staged package, the requested operations with plain text and risk, and for each one held (already allowed), grantable, blocked (a deny rule, which wins over every grant) or unsupported; canInstall false with blockedRequired when a required operation is blocked; whether the blanket approval would grant on install; the revision of the grants document; and a single-use nonce (five minutes, bound to the caller's credential, the add-on, the digest and the revision) that the install must present. Operations granted before an earlier uninstall carry hinted true so the dialog may tick them; a hint grants nothing. Changes no state.",
+                "description": "Administrators only (an administrator's session or API key). The owner resolves and stages the release, reads the verified manifest of the staged package, computes the answer against the policy and discards the stage. Returns the digest of the staged package, the requested operations with plain text and risk, and for each one held (already allowed), grantable, blocked (a deny rule, which wins over every grant) or unsupported; canInstall false with blockedRequired when a required operation is blocked; the declared operations this deployment cannot run in unavailable, with the reason (not offered for approval; a required one makes canInstall false); whether the blanket approval would grant on install; the revision of the grants document; and a single-use nonce (five minutes, bound to the caller's credential, the add-on, the digest and the revision) that the install must present. Operations granted before an earlier uninstall carry hinted true so the dialog may tick them; a hint grants nothing. Changes no state.",
                 "consumes": [
                     "application/json"
                 ],
@@ -1448,7 +1448,7 @@ const docTemplate = `{
                         }
                     },
                     "409": {
-                        "description": "revision_conflict or operation_conflict",
+                        "description": "revision_conflict, operation_conflict or operation_unavailable",
                         "schema": {
                             "$ref": "#/definitions/addons.AddonErrorResponse"
                         }
@@ -17085,6 +17085,41 @@ const docTemplate = `{
                 }
             }
         },
+        "/api/chats/{id}/stop-waiting": {
+            "post": {
+                "description": "When the chat's agent runs as many runs at once as it may, a message waits in line (waiting in GET /api/chats/{id}). This takes the chat out of the line. Its messages stay as waiting messages, as after a stop; POST /api/chats/{id}/send-now puts them in line again. Nothing happens for a chat that is not in line.",
+                "tags": [
+                    "chats"
+                ],
+                "summary": "Stop waiting for a free run of the agent.",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "conversation id",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "stopped",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "boolean"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "No such conversation, or it is another user's",
+                        "schema": {
+                            "$ref": "#/definitions/schema.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/api/chats/{id}/tools": {
             "get": {
                 "description": "The groups of built-in tools (shell, web, files, media, collections, subagents, triggers, memory, saved_agents and history; a group the server does not offer is absent, and shell is listed even when nothing can run commands, not usable with the reason), add-ons, the MCP servers of the chat's model and your MCP connectors, each with the chat's switch and whether it can be used now (with the reason when not). deferred is true on a group whose tools the chat loads on demand behind tool_search, tool_describe and tool_call (the localai_client and localai_admin groups, see the setting chats_tool_search). A chat with a saved agent lists only what the agent grants. memory says whether memory works in the chat and, when it does not, the level that turned it off (code, blocked_by) and where to turn it on (fix). fallbacks lists the built-in tools (bash, web_search, web_fetch) that an installed add-on replaces but that no add-on serves in this chat now, with the add-on and whether the built-in serves instead. tool_cap is present only when the server's limit on add-on tools (64 per chat) left tools out: it gives the limit, how many tools are offered, the total your add-ons declare, how many were cut and the add-ons that lost tools (id, title, cut). Switching add-ons off in one chat does not bring the cut tools back; stop or disable the add-ons you do not use.",
@@ -24078,6 +24113,84 @@ const docTemplate = `{
                 }
             }
         },
+        "/api/storage": {
+            "get": {
+                "description": "Returns, for each storage category (models, outputs, staging), whether reclaim is enabled, the bytes used, the limits, the free and total space of the disk and the number of items, together with the last deletions the reclaim made. Administrators only.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "storage"
+                ],
+                "summary": "Get the storage reclaim state",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/reclaim.StatusView"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/storage/reclaim": {
+            "post": {
+                "description": "Computes which items of a storage category the reclaim would delete, least recently used first, and skips the items that are in use. With dry_run true, or left out, nothing is deleted. With dry_run false the plan is carried out, but only when the category is enabled and the plan meets every limit; otherwise nothing is deleted and the answer is 409 or 507. Administrators only.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "storage"
+                ],
+                "summary": "Plan or run a storage reclaim",
+                "parameters": [
+                    {
+                        "description": "Category and dry run flag",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/localai.StorageReclaimRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/reclaim.PlanView"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/schema.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/schema.ErrorResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/schema.ErrorResponse"
+                        }
+                    },
+                    "507": {
+                        "description": "Insufficient Storage",
+                        "schema": {
+                            "$ref": "#/definitions/localai.StorageLimitError"
+                        }
+                    }
+                }
+            }
+        },
         "/api/traces": {
             "get": {
                 "description": "Returns a bounded, newest-first page of captured API exchange traces. Request and response bodies plus headers are omitted unless full=true; fetch them per-trace from /api/traces/{id}. Paging metadata is returned in the X-Total-Count, X-Trace-Offset and X-Trace-Limit headers.",
@@ -27922,6 +28035,11 @@ const docTemplate = `{
                 "name": {
                     "type": "string",
                     "example": "Researcher"
+                },
+                "runsAtOnce": {
+                    "description": "RunsAtOnce is the limit of runs of the agent at once that its owner set\non the agent, omitted when it has none. The add-on setup shows it and\nlinks to the agent, where it is changed.",
+                    "type": "integer",
+                    "example": 2
                 }
             }
         },
@@ -28183,6 +28301,11 @@ const docTemplate = `{
                     "items": {
                         "$ref": "#/definitions/addons.DelegationKeyView"
                     }
+                },
+                "serverRunsAtOnce": {
+                    "description": "ServerRunsAtOnce is the most agent runs the server allows at once, for\nthe line \"The server allows N\" beside an agent that has no limit of its\nown. Omitted when the host does not tell it.",
+                    "type": "integer",
+                    "example": 32
                 },
                 "severalAgents": {
                     "description": "SeveralAgents says that the add-on may be given more than one agent:\nit declares feature level 24.",
@@ -32999,6 +33122,13 @@ const docTemplate = `{
                 "title": {
                     "type": "string"
                 },
+                "unavailable": {
+                    "description": "Unavailable lists the declared operations, required and optional, that\nthis deployment cannot run. They are not in Ops and cannot be approved.\nAn unavailable required operation makes CanInstall false.",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/gateway.HostOpUnavailable"
+                    }
+                },
                 "version": {
                     "type": "string"
                 }
@@ -33073,6 +33203,17 @@ const docTemplate = `{
                 },
                 "revision": {
                     "type": "integer"
+                }
+            }
+        },
+        "gateway.HostOpUnavailable": {
+            "type": "object",
+            "properties": {
+                "op": {
+                    "type": "string"
+                },
+                "reason": {
+                    "type": "string"
                 }
             }
         },
@@ -34876,6 +35017,58 @@ const docTemplate = `{
                 },
                 "run_id": {
                     "type": "string"
+                }
+            }
+        },
+        "localai.StorageLimitDetail": {
+            "type": "object",
+            "properties": {
+                "category": {
+                    "description": "Category is the storage category that cannot get under its limit.",
+                    "type": "string"
+                },
+                "limit": {
+                    "description": "Limit is the limit that cannot be met, in bytes.",
+                    "type": "integer"
+                },
+                "limit_kind": {
+                    "description": "LimitKind is max_size, min_free or disk_total.",
+                    "type": "string"
+                },
+                "message": {
+                    "type": "string"
+                },
+                "needed": {
+                    "description": "Needed is the size of the write that triggered the check, in bytes.",
+                    "type": "integer"
+                },
+                "shortfall_bytes": {
+                    "description": "ShortfallBytes is what would still be missing after deleting\neverything that is not protected.",
+                    "type": "integer"
+                },
+                "type": {
+                    "type": "string"
+                }
+            }
+        },
+        "localai.StorageLimitError": {
+            "type": "object",
+            "properties": {
+                "error": {
+                    "$ref": "#/definitions/localai.StorageLimitDetail"
+                }
+            }
+        },
+        "localai.StorageReclaimRequest": {
+            "type": "object",
+            "properties": {
+                "category": {
+                    "description": "Category is models, outputs or staging.",
+                    "type": "string"
+                },
+                "dry_run": {
+                    "description": "DryRun computes the plan and deletes nothing. It is true when left out:\na request has to say dry_run false to delete.",
+                    "type": "boolean"
                 }
             }
         },
@@ -38385,6 +38578,202 @@ const docTemplate = `{
                 }
             }
         },
+        "reclaim.CategoryView": {
+            "type": "object",
+            "properties": {
+                "available": {
+                    "description": "Available is false when this server has no collector for the category.",
+                    "type": "boolean"
+                },
+                "category": {
+                    "type": "string"
+                },
+                "disk_free_bytes": {
+                    "description": "DiskFreeBytes and DiskTotalBytes describe the disk that holds the\ncategory. They are 0 when the disk could not be read.",
+                    "type": "integer"
+                },
+                "disk_total_bytes": {
+                    "type": "integer"
+                },
+                "enabled": {
+                    "description": "Enabled is whether the category is switched on. Nothing is deleted from\na category that is not enabled.",
+                    "type": "boolean"
+                },
+                "error": {
+                    "description": "Error says why the state could not be read, for example a bad setting.",
+                    "type": "string"
+                },
+                "item_count": {
+                    "type": "integer"
+                },
+                "limits": {
+                    "$ref": "#/definitions/reclaim.LimitsView"
+                },
+                "protected_count": {
+                    "type": "integer"
+                },
+                "used_bytes": {
+                    "type": "integer"
+                }
+            }
+        },
+        "reclaim.EventView": {
+            "type": "object",
+            "properties": {
+                "category": {
+                    "type": "string"
+                },
+                "id": {
+                    "description": "ID is the model name, or the path of the file below the directory of\nits category.",
+                    "type": "string"
+                },
+                "last_used": {
+                    "type": "string"
+                },
+                "reason": {
+                    "description": "Reason is ttl, size_cap or free_space.",
+                    "type": "string"
+                },
+                "size_bytes": {
+                    "type": "integer"
+                },
+                "time": {
+                    "type": "string"
+                }
+            }
+        },
+        "reclaim.ItemView": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "description": "ID is the model name, or the path of the file below the directory of\nits category.",
+                    "type": "string"
+                },
+                "last_used": {
+                    "type": "string"
+                },
+                "reason": {
+                    "description": "Reason is ttl, size_cap or free_space. It is empty for a protected item.",
+                    "type": "string"
+                },
+                "size_bytes": {
+                    "type": "integer"
+                }
+            }
+        },
+        "reclaim.LimitsView": {
+            "type": "object",
+            "properties": {
+                "max_size_bytes": {
+                    "description": "MaxSizeBytes is the most the category may use.",
+                    "type": "integer"
+                },
+                "min_free_bytes": {
+                    "description": "MinFreeBytes is the free space to keep, as an amount.",
+                    "type": "integer"
+                },
+                "min_free_percent": {
+                    "description": "MinFreePercent is the free space to keep, as a share of the disk.",
+                    "type": "number"
+                },
+                "ttl_seconds": {
+                    "description": "TTLSeconds is how long an item may stay unused.",
+                    "type": "integer"
+                }
+            }
+        },
+        "reclaim.PlanView": {
+            "type": "object",
+            "properties": {
+                "bytes_freed": {
+                    "description": "BytesFreed is what the plan frees, or what the run freed.",
+                    "type": "integer"
+                },
+                "category": {
+                    "type": "string"
+                },
+                "deleted": {
+                    "description": "Deleted lists the items that a real run deleted. It stops at\nMaxListedItems.",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/reclaim.ItemView"
+                    }
+                },
+                "deleted_total": {
+                    "description": "DeletedTotal is how many items a real run deleted, listed or not.",
+                    "type": "integer"
+                },
+                "dry_run": {
+                    "type": "boolean"
+                },
+                "enabled": {
+                    "type": "boolean"
+                },
+                "evict": {
+                    "description": "Evict lists the items to delete, in order. It stops at MaxListedItems.",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/reclaim.ItemView"
+                    }
+                },
+                "evict_total": {
+                    "description": "EvictTotal is how many items the plan deletes, listed or not.",
+                    "type": "integer"
+                },
+                "failed": {
+                    "description": "Failed lists the errors of the deletes that failed.",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "protected": {
+                    "description": "Protected lists the items that are in use and were skipped. It stops\nat MaxListedItems.",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/reclaim.ItemView"
+                    }
+                },
+                "protected_total": {
+                    "description": "ProtectedTotal is how many items are in use, listed or not.",
+                    "type": "integer"
+                },
+                "shortfall_bytes": {
+                    "description": "ShortfallBytes is how much is still missing when the plan is not\nsufficient.",
+                    "type": "integer"
+                },
+                "skipped": {
+                    "description": "Skipped lists the items of the plan that came into use before the\ndelete and were left alone. They are not counted as freed.",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/reclaim.ItemView"
+                    }
+                },
+                "sufficient": {
+                    "description": "Sufficient is true when deleting the whole plan meets every limit.",
+                    "type": "boolean"
+                }
+            }
+        },
+        "reclaim.StatusView": {
+            "type": "object",
+            "properties": {
+                "categories": {
+                    "description": "Categories lists every category, in a fixed order.",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/reclaim.CategoryView"
+                    }
+                },
+                "recent_events": {
+                    "description": "RecentEvents lists the last deletions, the newest first.",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/reclaim.EventView"
+                    }
+                }
+            }
+        },
         "recovery.BackupInfo": {
             "type": "object",
             "properties": {
@@ -40147,9 +40536,19 @@ const docTemplate = `{
                         }
                     ]
                 },
+                "runs_at_once": {
+                    "description": "RunsAtOnce is how many runs of this agent may go at the same time,\nwhatever starts them: a chat, a trigger or an add-on. A further run\nwaits its turn. Absent: no limit of its own (the server's limit\nchats_agent_runs_at_once still holds).",
+                    "type": "integer",
+                    "example": 2
+                },
                 "sandbox_profile": {
                     "description": "SandboxProfile is the sandbox profile of the agent's unattended runs and\nthe starting profile of its chats (GET /api/chats/sandbox-profiles lists\nthem). Empty: the administrator's default. A profile the Sandbox does\nnot have, or that you may not use, runs the default or base.",
                     "type": "string"
+                },
+                "server_runs_at_once": {
+                    "description": "ServerRunsAtOnce is the most agent runs the server allows at once. Read\nonly: the editor shows it beside Runs at once. The server sets it when\nit writes an agent of its owner; a write ignores it.",
+                    "type": "integer",
+                    "example": 32
                 },
                 "skills": {
                     "type": "array",
@@ -40866,6 +41265,45 @@ const docTemplate = `{
                 }
             }
         },
+        "schema.ChatsAgentWait": {
+            "type": "object",
+            "properties": {
+                "agent_id": {
+                    "type": "string"
+                },
+                "agent_name": {
+                    "type": "string"
+                },
+                "going": {
+                    "description": "Going of Limit runs hold a place now. Scope is \"agent\" when the limit is\nthe agent's own and \"server\" when it is the server's.",
+                    "type": "integer"
+                },
+                "limit": {
+                    "type": "integer"
+                },
+                "place": {
+                    "description": "Place is 1 for the next run to start. Zero when TimedOut.",
+                    "type": "integer"
+                },
+                "scope": {
+                    "type": "string",
+                    "enum": [
+                        "agent",
+                        "server"
+                    ]
+                },
+                "since": {
+                    "type": "string"
+                },
+                "timed_out": {
+                    "description": "TimedOut says the run waited longer than TimeoutSeconds and was given\nup: it holds no place and does not start. Its message is kept.",
+                    "type": "boolean"
+                },
+                "timeout_seconds": {
+                    "type": "integer"
+                }
+            }
+        },
         "schema.ChatsAgentWrite": {
             "type": "object",
             "properties": {
@@ -40997,6 +41435,11 @@ const docTemplate = `{
                             "$ref": "#/definitions/resourcesets.Sets"
                         }
                     ]
+                },
+                "runs_at_once": {
+                    "description": "RunsAtOnce is the limit of runs at once (see ChatsAgent). A write\nwithout it keeps the stored limit; 0 removes the limit; a number from 1\nto the server limit chats_agent_runs_at_once sets it (400 above it).",
+                    "type": "integer",
+                    "example": 2
                 },
                 "sandbox_profile": {
                     "description": "SandboxProfile is the sandbox profile of the agent (see ChatsAgent).\nA profile ID, or empty for the default; a value that is not a profile ID\nis 400.",
@@ -43838,6 +44281,14 @@ const docTemplate = `{
                 },
                 "updated": {
                     "type": "string"
+                },
+                "waiting": {
+                    "description": "Waiting is set while the chat waits for a free run of its agent (see\nChatsAgentWait); POST /api/chats/{id}/stop-waiting takes it out of the line.",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/schema.ChatsAgentWait"
+                        }
+                    ]
                 },
                 "will_resume": {
                     "description": "WillResume is true while the chat is at an interrupted turn that the\nserver resumes by itself (LOCALAI_CHATS_AUTO_RESUME): a client waits and\ndoes not resume it too. ResumeAttempts counts the tries made so far.",
@@ -47277,6 +47728,10 @@ const docTemplate = `{
                 },
                 "started": {
                     "type": "boolean"
+                },
+                "waiting": {
+                    "description": "Waiting is true when the chat's agent runs as many runs at once as it\nmay: the message is kept under PendingID and the chat waits in line for\na free place (see ChatsConversationDetail.Waiting). It starts by itself.",
+                    "type": "boolean"
                 }
             }
         },
@@ -48865,6 +49320,14 @@ const docTemplate = `{
                 "tokens": {
                     "description": "Tokens is what the run's model requests used, when it is known.",
                     "type": "integer"
+                },
+                "waiting": {
+                    "description": "Waiting is set while the run waits for a free run of the trigger's agent\n(see ChatsAgentWait). A run that waited too long ends as failed with the\nreason.",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/schema.ChatsAgentWait"
+                        }
+                    ]
                 }
             }
         },

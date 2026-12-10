@@ -1,0 +1,104 @@
+package localai
+
+import (
+	"errors"
+	"net/http"
+
+	"github.com/labstack/echo/v4"
+
+	"github.com/mudler/LocalAI/core/services/reclaim"
+)
+
+// The response types are in the reclaim package, so that the assistant tools
+// return the same JSON.
+
+// StorageReclaimRequest is the body of POST /api/storage/reclaim.
+type StorageReclaimRequest struct {
+	// Category is models, outputs or staging.
+	Category string `json:"category"`
+	// DryRun computes the plan and deletes nothing. It is true when left out:
+	// a request has to say dry_run false to delete.
+	DryRun *bool `json:"dry_run,omitempty"`
+}
+
+// StorageLimitError is the body of the answer with status 507.
+type StorageLimitError struct {
+	Error StorageLimitDetail `json:"error"`
+}
+
+// StorageLimitDetail is the error object of a storage limit that cannot be met.
+type StorageLimitDetail struct {
+	Type    string `json:"type"`
+	Message string `json:"message"`
+	// Category is the storage category that cannot get under its limit.
+	Category string `json:"category"`
+	// Needed is the size of the write that triggered the check, in bytes.
+	Needed int64 `json:"needed"`
+	// Limit is the limit that cannot be met, in bytes.
+	Limit int64 `json:"limit"`
+	// LimitKind is max_size, min_free or disk_total.
+	LimitKind string `json:"limit_kind"`
+	// ShortfallBytes is what would still be missing after deleting
+	// everything that is not protected.
+	ShortfallBytes int64 `json:"shortfall_bytes"`
+}
+
+func storageError(c echo.Context, status int, typ, msg string) error {
+	return c.JSON(status, map[string]any{"error": map[string]any{"type": typ, "message": msg}})
+}
+
+// StorageStatusEndpoint returns the storage reclaim state of every category.
+// @Summary Get the storage reclaim state
+// @Description Returns, for each storage category (models, outputs, staging), whether reclaim is enabled, the bytes used, the limits, the free and total space of the disk and the number of items, together with the last deletions the reclaim made. Administrators only.
+// @Tags storage
+// @Produce json
+// @Success 200 {object} reclaim.StatusView
+// @Router /api/storage [get]
+func StorageStatusEndpoint(r reclaim.Reclaimer) echo.HandlerFunc {
+	return func(c echo.Context) error {
+		return c.JSON(http.StatusOK, reclaim.BuildStatus(c.Request().Context(), r))
+	}
+}
+
+// StorageReclaimEndpoint computes, and when asked executes, a reclaim plan.
+// @Summary Plan or run a storage reclaim
+// @Description Computes which items of a storage category the reclaim would delete, least recently used first, and skips the items that are in use. With dry_run true, or left out, nothing is deleted. With dry_run false the plan is carried out, but only when the category is enabled and the plan meets every limit; otherwise nothing is deleted and the answer is 409 or 507. Administrators only.
+// @Tags storage
+// @Accept json
+// @Produce json
+// @Param request body StorageReclaimRequest true "Category and dry run flag"
+// @Success 200 {object} reclaim.PlanView
+// @Failure 400 {object} schema.ErrorResponse
+// @Failure 404 {object} schema.ErrorResponse
+// @Failure 409 {object} schema.ErrorResponse
+// @Failure 507 {object} StorageLimitError
+// @Router /api/storage/reclaim [post]
+func StorageReclaimEndpoint(r reclaim.Reclaimer) echo.HandlerFunc {
+	return func(c echo.Context) error {
+		var req StorageReclaimRequest
+		if err := c.Bind(&req); err != nil {
+			return storageError(c, http.StatusBadRequest, "invalid_request", "the body is not valid JSON")
+		}
+		cat, err := reclaim.ParseCategory(req.Category)
+		if err != nil {
+			return storageError(c, http.StatusBadRequest, "invalid_request", err.Error())
+		}
+		view, err := reclaim.Run(c.Request().Context(), r, cat, req.DryRun == nil || *req.DryRun)
+		var limitErr *reclaim.StorageLimitError
+		switch {
+		case errors.As(err, &limitErr):
+			return c.JSON(http.StatusInsufficientStorage, StorageLimitError{Error: StorageLimitDetail{
+				Type: "storage_limit", Message: limitErr.Error(), Category: string(limitErr.Category),
+				Needed: limitErr.Needed, Limit: limitErr.Limit, LimitKind: limitErr.LimitKind, ShortfallBytes: limitErr.Shortfall,
+			}})
+		case errors.Is(err, reclaim.ErrCategoryDisabled):
+			return storageError(c, http.StatusConflict, "storage_reclaim_disabled",
+				"storage reclaim is not enabled for "+string(cat)+"; nothing was deleted")
+		case errors.Is(err, reclaim.ErrNoCollector):
+			return storageError(c, http.StatusNotFound, "not_found", err.Error())
+		case err != nil:
+			return storageError(c, http.StatusInternalServerError, "server_error", err.Error())
+		}
+		return c.JSON(http.StatusOK, view)
+	}
+}

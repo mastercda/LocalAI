@@ -319,5 +319,29 @@
       "another": "Add another worker",
       "done": "Done"
     }
+  },
+  "telemetry": {
+    "label": "Live readings",
+    "throughput": "Throughput",
+    "powerDraw": "GPU power draw",
+    "power": "GPU power",
+    "generated": "generated",
+    "ownReading": "Worker's own reading",
+    "ownReadingHost": "This machine's own reading",
+    "prompt": "Prompt {{value}} tok/s",
+    "firstToken": "first token p50 {{value}} s",
+    "wattsPerTps": "{{value}} W per tok/s",
+    "energy": "{{value}} Wh per 1k tokens, derived",
+    "reporting": "{{reporting}} of {{total}} report",
+    "lastHour": "Last hour",
+    "lastHourTps": "Generated tokens per second",
+    "graphAltTps": "Last hour of generated tokens per second, from {{min}} to {{max}}",
+    "graphAltPower": "Last hour of GPU power in watts, from {{min}} to {{max}}",
+    "graphAltGpu": "Last hour of GPU use in percent, from {{min}} to {{max}}",
+    "windows": "Rates: last 10 s · first token: last 5 min",
+    "generatedWindow": "generated, last 10 s",
+    "hot": "Hot",
+    "nearlyFull": "Nearly full",
+    "notReported": "Not reported"
   }
 }

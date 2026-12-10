@@ -141,7 +141,8 @@
       "chat": "Apps de chat",
       "tools": "Ferramentas",
       "models": "Modelos"
-    }
+    },
+    "adds": "O que ele adiciona"
   },
   "catalog": {
     "allLibraries": "Todas as bibliotecas",
@@ -427,7 +428,7 @@
     "updateTo": "Atualização {{version}}",
     "needsSetup": "Precisa de configuração"
   },
-  "supporting": "Software que você instala para dar ao LocalAI novas páginas e ferramentas de chat. Cada um roda separado e só pede o que declara.",
+  "supporting": "Software que dá ao LocalAI novas páginas e ferramentas de chat.",
   "tabs": {
     "apps": "Instalados",
     "browse": "Encontrar complementos",
@@ -731,7 +732,10 @@
     "checkAgain": "Verificar agora",
     "open": "Abrir Atualizações",
     "cancelledNote": "A atualização de {{name}} foi cancelada. A versão {{version}} continua em execução.",
-    "cancelling": "Cancelando…"
+    "cancelling": "Cancelando…",
+    "openCount_one": "Abrir Atualizações, {{count}} disponível",
+    "openCount_other": "Abrir Atualizações, {{count}} disponíveis",
+    "checkNowShort": "Verificar agora"
   },
   "install": {
     "stepsLabel": "Install steps",
@@ -837,7 +841,13 @@
     "title_one": "{{count}} complemento precisa de configuração",
     "title_other": "{{count}} complementos precisam de configuração",
     "connectionBody_one": "tem {{count}} conexão que ainda não consegue responder. {{reason}}",
-    "connectionBody_other": "tem {{count}} conexões que ainda não conseguem responder. {{reason}}"
+    "connectionBody_other": "tem {{count}} conexões que ainda não conseguem responder. {{reason}}",
+    "count_one": "{{count}} precisa da sua atenção",
+    "count_other": "{{count}} precisam da sua atenção",
+    "reviewAll": "Revisar tudo",
+    "hide": "Ocultar lista",
+    "sumFailed": "{{name}} não iniciou",
+    "sumSetup": "{{name}} precisa de configuração"
   },
   "meta": {
     "builtin": "Integrado",
@@ -871,7 +881,7 @@
       "body": "Este complemento pede para definir o usuário e a senha destes registros:",
       "title": "Senhas de registros"
     },
-    "addonsTitle": "Add-ons",
+    "addonsTitle": "Permitido",
     "approve": {
       "action": "Aprovar e atualizar",
       "body": "A versão {{current}} de {{name}} continua rodando. Se você aprovar, a nova versão pode executar estas ações. As novas estão marcadas.",
@@ -915,12 +925,22 @@
       "turnOff": "Desligar",
       "turnOn": "Ligar",
       "typeLabel": "Para confirmar, digite: {{phrase}}",
-      "withOptional": "As operações opcionais estão incluídas."
+      "withOptional": "As operações opcionais estão incluídas.",
+      "stateOn": "Ligado",
+      "stateOff": "Desligado",
+      "revokeConfirmTitle": "Revogar todas as concessões gerais?",
+      "revokeConfirmBody": "{{names}} perdem o acesso dado pelo interruptor geral. As concessões que você fez e as do deployment permanecem. Um add-on que perde um acesso de que precisa é parado."
     },
     "requiredNotAllowed": "Falta a permissão necessária para estas operações: {{ops}}.",
     "existingGrants": "Esta instalação usa apenas as permissões existentes. Nenhum novo acesso ao host será concedido.",
     "cannotInstallBlocked": "Este add-on precisa de {{ops}}, que a política do administrador bloqueia. Ele não pode ser instalado.",
     "cannotInstallUnsupported": "Este add-on precisa de {{ops}}, que este LocalAI não suporta. Ele não pode ser instalado.",
+    "cannotInstallUnavailable": "Este complemento precisa de {{ops}}, que não está disponível nesta implantação. Ele não pode ser instalado.",
+    "unavailable": {
+      "intro": "Estas operações não podem ser executadas aqui. Elas não são oferecidas para aprovação e nada é concedido para elas.",
+      "required": "Obrigatória",
+      "title": "Não disponível nesta implantação"
+    },
     "chip": "Aguardando aprovação",
     "confirm": {
       "revokeBody": "{{name}} perde tudo o que você ou a chave geral permitiu. As permissões da implantação ficam. Se perder um acesso de que precisa, ele para.",
@@ -950,15 +970,17 @@
       "removed": "Regra removida.",
       "target": "Vale para",
       "title": "Nunca permitir",
-      "willStop": "vai parar, precisa disto"
+      "willStop": "vai parar, precisa disto",
+      "addTitle": "Adicionar uma regra"
     },
-    "emptyBody": "Os add-ons que pedem acesso ao host aparecem aqui depois de instalados.",
+    "emptyBody": "Esta aba mostra o que cada add-on pode fazer neste servidor. Quando você instala um add-on que pede acesso ao host, ele aparece aqui com um interruptor para cada ação. Atualizações que pedem mais esperam aqui a sua decisão.",
     "emptyTitle": "Nenhum add-on instalado",
     "errors": {
       "approval_required": "Este add-on precisa de acesso ao host. Aprove na janela de instalação do navegador.",
       "unsigned_not_acknowledged": "Nada foi instalado. Revise o complemento novamente e confirme que confia nele.",
       "approval_stale": "O pacote mudou desde que você o viu. Revise a nova lista e aprove de novo.",
       "blocked_by_policy": "A política do administrador bloqueia uma operação de que este add-on precisa. Nada foi alterado.",
+      "operation_unavailable": "Uma operação de que este complemento precisa não está disponível nesta implantação. Nada foi alterado.",
       "locked_by_deployment": "O acesso ao host está bloqueado. Você não pode alterá-lo aqui.",
       "install_locked_deployment": "Instalação não enfileirada. O administrador do servidor desativou as alterações de permissões do host no navegador.",
       "install_locked_no_auth": "Instalação não enfileirada. O login de usuários está desativado, então este servidor não permite alterar permissões do host no navegador.",
@@ -1040,7 +1062,15 @@
       "queuedBody": "Ela está na fila e roda em segundo plano.",
       "cancellingTitle": "Cancelando a atualização de {{name}}",
       "failedTitle": "A atualização de {{name}} para {{version}} falhou",
-      "reviewAgain": "Revisar de novo"
+      "reviewAgain": "Revisar de novo",
+      "adds": "Novo acesso que ele pede:"
+    },
+    "nothingAllowed": "Nada permitido ainda",
+    "allowedCount": "{{allowed}} de {{total}} permitidos",
+    "sections": {
+      "waiting": "Aguardando você",
+      "waitingHint": "Estas atualizações pedem mais acesso do que a versão que você usa. Nada muda até você aprovar.",
+      "allowedHint": "O que cada add-on pode fazer neste servidor. Desligue um interruptor para retirar esse acesso."
     }
   },
   "oauthClient": {
@@ -1212,7 +1242,8 @@
     "reviewBody": "O pacote pede mais acesso ao host do que você aprovou. Confira a lista de novo antes da instalação.",
     "refused": "{{name}} não entrou na fila. {{reason}}",
     "noAnswer": "O servidor não respondeu sobre este complemento.",
-    "notInLibrary": "Este complemento não está mais nas suas bibliotecas."
+    "notInLibrary": "Este complemento não está mais nas suas bibliotecas.",
+    "remove": "Tirar da fila"
   },
   "plugins": {
     "views": {
@@ -1741,7 +1772,13 @@
     "roleOptional": "Opcional",
     "chooseFor": "Escolha um agente para {{role}}",
     "chooseAgent": "Escolher um agente",
-    "changedElsewhere": "Sua configuração mudou em outro lugar enquanto esta página estava aberta. Nada foi salvo. Confira e salve de novo."
+    "changedElsewhere": "Sua configuração mudou em outro lugar enquanto esta página estava aberta. Nada foi salvo. Confira e salve de novo.",
+    "runsLimit": {
+      "set": "<b>Execuções ao mesmo tempo:</b> {{count}}, definido no agente.",
+      "none": "<b>Execuções ao mesmo tempo:</b> sem limite extra. O servidor permite {{count}}.",
+      "change": "Alterar no agente",
+      "add": "Definir um limite no agente"
+    }
   },
   "rail": {
     "title": "O que ele pode fazer por você",
@@ -2007,5 +2044,49 @@
     "addonTold": "O complemento é avisado de que sua configuração mudou. Ele lê apenas o que você concedeu.",
     "drawnByDone": "Desenhado pelo LocalAI.",
     "addAddonWidens": "{{name}} já pode usar ações de complementos por conta própria. Com o complemento, poderá usar as ações dele sem ninguém olhando, por isso começa desmarcado."
+  },
+  "view": {
+    "label": "Visualização",
+    "list": "Lista",
+    "table": "Tabela"
+  },
+  "table": {
+    "label": "Complementos instalados em tabela",
+    "selectAll": "Selecionar todos os complementos",
+    "selectNamed": "Selecionar {{name}}",
+    "openNamed": "Abrir os detalhes de {{name}}",
+    "name": "Nome",
+    "state": "Estado",
+    "adds": "Adiciona",
+    "version": "Versão",
+    "source": "Origem",
+    "actions": "Ações",
+    "page": "Página"
+  },
+  "bulk": {
+    "label": "Ações para os complementos selecionados",
+    "selected_one": "{{count}} selecionado",
+    "selected_other": "{{count}} selecionados",
+    "update": "Atualizar ({{count}})",
+    "turnOn": "Ativar ({{count}})",
+    "turnOff": "Desativar ({{count}})",
+    "remove": "Remover ({{count}})",
+    "clear": "Limpar seleção",
+    "progress": "Em andamento: {{done}} de {{total}} concluídos",
+    "ended_one": "{{count}} complemento concluído",
+    "ended_other": "{{count}} complementos concluídos",
+    "endedFailed": "{{done}} concluídos, {{failed}} com falha. Os que falharam continuam selecionados, com o motivo na linha.",
+    "close": "Fechar",
+    "failedRow": "Falhou",
+    "row": {
+      "queued": "Aguardando",
+      "working": "Em andamento",
+      "done": "Concluído"
+    },
+    "removeTitle_one": "Remover {{count}} complemento?",
+    "removeTitle_other": "Remover {{count}} complementos?",
+    "removeBody_one": "Ele é desativado e removido deste servidor. Os dados dele são mantidos, então instalá-lo de novo os recupera. Nada é apagado.",
+    "removeBody_other": "Eles são desativados e removidos deste servidor. Os dados deles são mantidos, então instalar um de novo os recupera. Nada é apagado.",
+    "removeConfirm": "Remover {{count}}"
   }
 }

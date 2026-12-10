@@ -198,7 +198,7 @@ let them do that for the person who chose to allow it. Their scope is
 in their own browser session: on the **Your setup** tab of the add-on's page, or with the routes below. It names one of
 the person's connections, one model, up to 16 of the person's saved agents,
 each with the tools its runs may call, or any of them. The add-on never names the
-person, the connection or the owner. It names the delegation by an opaque ID
+person, the connection or the owner. `delegation.get` also returns `runsPerHour` and `runsAtOnce`, the limits on agent runs that apply now, so an add-on can show them without waiting for a refusal. It names the delegation by an opaque ID
 (`dlg_` and 20 characters), which it learns with `delegation.get` while the
 person uses it, and stores for later.
 
@@ -627,6 +627,31 @@ It answers `{delegation, outcome}`, where `outcome` is `created`, `renewed`,
 On a host below feature level 26, `delegation.get` sends no `inbox`. Ask for the
 operation under `hostOperations.optional`, or declare `featureLevel: 26`.
 
+#### Agent runs that wait (feature level 28)
+
+An agent can have a limit of runs at once, set by its owner on the agent, and the
+server has a limit of its own (see
+[Runs at once]({{% relref "/features/chats-and-agents/chats-agents#runs-at-once" %}})).
+The limit counts every run of the agent, whoever starts it, so a run that you
+start may find no free place.
+
+- An add-on that declares `featureLevel: 28` gets a **waiting** run. `agent.run`
+  answers as for any run, and `agent.result` answers `status: "waiting"` with
+  `place` (1 is the next to start) until a place is free. Then it goes on as
+  `running`. Treat `waiting` like `running`. A run that waits 30 minutes gives up
+  and reads as `failed` with a plain `reason`. At most 10 runs wait for one agent;
+  a new run over that is refused with a text that names the agent.
+- An add-on that does not declare level 28 never sees `waiting`. A run that finds
+  no free place is refused at once with `403` and a text such as *2 of 2 runs of
+  Researcher are active. Try again when one ends.*
+- A waiting run counts against the hourly limit of the delegation when it starts,
+  not when you ask for it. It does not count against it if it gives up. The
+  at-once limit of the add-on (`chats_addon_runs_at_once`) stays an immediate
+  refusal.
+- Each agent in `delegation.get` `agents[]` may have `runsAtOnce`: the limit its
+  owner set on the agent. It is omitted when the agent has none. The add-on reads
+  it and cannot change it; the host applies it to every run.
+
 #### Agent setup, roles and purposes (feature level 27)
 
 An add-on that works through a person's saved agent, or that messages them,
@@ -695,7 +720,7 @@ takes `purpose`:
   loses its actions, while the other copies keep theirs.
 - When no connection can take it (none carries the purpose, or each is off or
   has no notification chat), it goes to the person's LocalAI inbox, but only
-  when they ticked **Let this add-on send you notifications** (`inbox`). The
+  when they ticked **Let it send you notifications** (`inbox`). The
   result then has `inbox: true`; the first line is the title, the rest the
   body, and the actions are left out. The same limits as `inbox.post` apply.
   Without that tick the call is `conflict`.
@@ -829,11 +854,37 @@ no user behind it. The System operations of this version are the
 - **Sign-in off.** Every request is the local owner, who is the administrator.
   With sign-in on and local-owner mode, the host cannot name the account, so
   calls during a request are refused. Background calls still work.
-- **One node only.** In distributed mode, or with separate add-on owner and
-  frontend roles, a granted call is refused with `conflict` and a message that
-  says so.
+- **Node-bound operations.** Ten operations read or change the one node they run
+  on: `system.info`, `models.recommend`, `models.install`, `models.status`,
+  `backends.list`, `backends.install`, `backends.upgrade`, `backends.status`,
+  `settings.updates.get` and `settings.updates.set`. In distributed mode, or
+  with separate add-on owner and frontend roles, LocalAI does not offer them
+  (see [What an add-on gets](#what-an-add-on-gets-when-an-operation-is-not-available)).
+  The registry credential, branding and setup operations are not node-bound. They
+  run on the add-on owner in every topology.
 - **Background limit.** At most 4 background calls of one add-on that change
   something run at once. A further one is refused with `conflict`.
+
+#### What an add-on gets when an operation is not available
+
+When the deployment cannot run a node-bound operation, the install does not grant
+it. The add-on then sees one of two answers:
+
+- An operation that was never granted answers `unknown_op` (HTTP 403), as for any
+  operation without a grant. This is the usual case in a split deployment, because
+  the install dialog does not offer the operation.
+- An operation that the add-on holds, and that the deployment cannot run, answers
+  `conflict` (HTTP 409) with a message that says it works on a single node only.
+  This happens when an add-on was installed on a single node and the deployment
+  was later changed to distributed mode or to separate roles.
+
+An add-on that declares such an operation as optional must handle `unknown_op`
+and carry on. An add-on that declares one as required cannot be installed on a deployment that
+cannot run it. The same check covers a preinstall entry, an install that skips the
+dialog and an upgrade of an installed add-on to a version that requires one: each
+is refused, and the failure code is `operation_unavailable`. (The preinstall file
+itself works on a single node only, where these operations are available.) See
+[Host policy]({{% relref "/addons/contract-reference/host-policy#the-install-step" %}}).
 
 ### Registry credentials
 
@@ -915,8 +966,16 @@ A host that another add-on holds is refused with `conflict`.
   preinstall entry stops LocalAI from **using** the rule. The rule stays in the
   file until it is deleted.
 
-In distributed mode, or with separate owner and frontend roles, these operations
-are refused and no managed credentials are loaded.
+These operations run on the add-on owner in every topology: a single node,
+distributed mode, and separate owner and frontend roles. Only the add-on owner
+holds the rules, and a frontend loads none. A registry that needs a rule is read
+by the owner. A frontend and a worker do not receive the credential, so they do
+not read it (see
+[Private sources]({{% relref "/administration/distributed-mode#add-ons" %}})).
+
+An owner that runs as its own workload keeps the rules in
+`addon-credentials.yaml` in the `instance` folder of its add-on root. Any other
+owner keeps the file in the data folder, as described above.
 
 ### Instance operations
 
@@ -1069,9 +1128,13 @@ the package no longer matches the preinstall entry.
 LocalAI keeps the layer in `branding/addon/layer.json` under the dynamic
 configuration folder. If the file is damaged, LocalAI starts, logs a warning and
 shows no layer. The next `branding.set` replaces the file. Each change is written
-to the host audit with the names of the fields, never their values. In
-distributed mode, or with separate owner and frontend roles, the operations are
-refused.
+to the host audit with the names of the fields, never their values.
+
+The operations run on the add-on owner in every topology. An owner that runs as
+its own workload keeps the layer in `branding/layer.json` in the `instance`
+folder of its add-on root. A frontend holds no layer file: it asks the owner for
+the layer and keeps the answer in memory (see
+[Owner forwarding]({{% relref "/addons/contract-reference/owner-forwarding#the-branding-route" %}})).
 
 ### Setup page
 
@@ -1121,12 +1184,17 @@ that does not hold the page is refused with `conflict`. `setup.reopen` alone
 does not give the page, because such an add-on could never finish it.
 
 **State.** LocalAI keeps it over restarts in `addon-setup.json` in the data
-folder, bound to the package that called `setup.complete`. It is pending again
+folder (in the `instance` folder of the add-on root, for an owner that runs as
+its own workload), bound to the package that called `setup.complete`. It is pending again
 after an uninstall, after a revoke or a deny rule, and when a package of another
 signer, or another unsigned file, replaces the add-on. Each new version of an
 unsigned file is another package. An upgrade of a signed package keeps it, and
 turning the add-on off and on keeps it. While the grants cannot be read, nothing
 is shown and nothing is deleted.
+
+**Where it runs.** The setup operations run on the add-on owner in every
+topology. A frontend shows the state that the owner reports, so an
+administrator is sent to the same page whichever frontend they use.
 
 **Who can see it.** `GET /api/addons/apps` answers administrators with
 `setup: {addonId, path, pending, available}` when an add-on holds the page. Other

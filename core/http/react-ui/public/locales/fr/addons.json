@@ -143,7 +143,8 @@
       "chat": "Messagerie",
       "tools": "Outils",
       "models": "Modèles"
-    }
+    },
+    "adds": "Ce qu’il apporte"
   },
   "catalog": {
     "allLibraries": "Toutes les bibliothèques",
@@ -431,7 +432,7 @@
     "updateTo": "Mise à jour {{version}}",
     "needsSetup": "À configurer"
   },
-  "supporting": "Des logiciels que vous installez pour donner à LocalAI de nouvelles pages et des outils de chat. Chacun s’exécute seul et ne demande que ce qu’il déclare.",
+  "supporting": "Des logiciels qui donnent à LocalAI de nouvelles pages et des outils de chat.",
   "tabs": {
     "apps": "Installés",
     "browse": "Trouver des add-ons",
@@ -735,7 +736,10 @@
     "checkAgain": "Vérifier maintenant",
     "open": "Ouvrir les mises à jour",
     "cancelledNote": "La mise à jour de {{name}} a été annulée. La version {{version}} continue de fonctionner.",
-    "cancelling": "Annulation…"
+    "cancelling": "Annulation…",
+    "openCount_one": "Ouvrir les mises à jour, {{count}} disponible",
+    "openCount_other": "Ouvrir les mises à jour, {{count}} disponibles",
+    "checkNowShort": "Vérifier maintenant"
   },
   "install": {
     "stepsLabel": "Install steps",
@@ -841,7 +845,13 @@
     "title_one": "{{count}} module complémentaire à configurer",
     "title_other": "{{count}} modules complémentaires à configurer",
     "connectionBody_one": "a {{count}} connexion qui ne peut pas encore répondre. {{reason}}",
-    "connectionBody_other": "a {{count}} connexions qui ne peuvent pas encore répondre. {{reason}}"
+    "connectionBody_other": "a {{count}} connexions qui ne peuvent pas encore répondre. {{reason}}",
+    "count_one": "{{count}} demande votre attention",
+    "count_other": "{{count}} demandent votre attention",
+    "reviewAll": "Tout examiner",
+    "hide": "Masquer la liste",
+    "sumFailed": "{{name}} n’a pas démarré",
+    "sumSetup": "{{name}} est à configurer"
   },
   "meta": {
     "builtin": "Intégré",
@@ -875,7 +885,7 @@
       "body": "Ce module demande à définir le nom d’utilisateur et le mot de passe de ces registres :",
       "title": "Mots de passe de registres"
     },
-    "addonsTitle": "Modules",
+    "addonsTitle": "Autorisé",
     "approve": {
       "action": "Approuver et mettre à jour",
       "body": "La version {{current}} de {{name}} continue de tourner. Si vous approuvez, la nouvelle version peut exécuter ces actions. Les nouvelles sont signalées.",
@@ -919,12 +929,22 @@
       "turnOff": "Désactiver",
       "turnOn": "Activer",
       "typeLabel": "Pour confirmer, saisissez : {{phrase}}",
-      "withOptional": "Les opérations facultatives sont incluses."
+      "withOptional": "Les opérations facultatives sont incluses.",
+      "stateOn": "Activé",
+      "stateOff": "Désactivé",
+      "revokeConfirmTitle": "Révoquer toutes les autorisations globales ?",
+      "revokeConfirmBody": "{{names}} perdent l'accès donné par l'interrupteur global. Les autorisations que vous avez données vous-même et celles du déploiement restent. Un module qui perd un accès dont il a besoin s'arrête."
     },
     "requiredNotAllowed": "Les autorisations nécessaires manquent pour ces opérations : {{ops}}.",
     "existingGrants": "Cette installation utilise uniquement les autorisations existantes. Elle n’accorde aucun nouvel accès à l’hôte.",
     "cannotInstallBlocked": "Ce module a besoin de {{ops}}, que la politique de l'administrateur bloque. Il ne peut pas être installé.",
     "cannotInstallUnsupported": "Ce module a besoin de {{ops}}, que ce LocalAI ne prend pas en charge. Il ne peut pas être installé.",
+    "cannotInstallUnavailable": "Ce module a besoin de {{ops}}, qui n'est pas disponible sur ce déploiement. Il ne peut pas être installé.",
+    "unavailable": {
+      "intro": "Ces opérations ne peuvent pas s'exécuter ici. Elles ne sont pas proposées à l'approbation et rien n'est accordé pour elles.",
+      "required": "Obligatoire",
+      "title": "Non disponible sur ce déploiement"
+    },
     "chip": "En attente d'approbation",
     "confirm": {
       "revokeBody": "{{name}} perd tout ce que vous ou l'interrupteur général avez autorisé. Les autorisations du déploiement restent. S'il perd un accès nécessaire, il s'arrête.",
@@ -954,15 +974,17 @@
       "removed": "Règle retirée.",
       "target": "S'applique à",
       "title": "Ne jamais autoriser",
-      "willStop": "s'arrêtera, il en a besoin"
+      "willStop": "s'arrêtera, il en a besoin",
+      "addTitle": "Ajouter une règle"
     },
-    "emptyBody": "Les modules qui demandent un accès à l'hôte apparaissent ici après leur installation.",
+    "emptyBody": "Cet onglet montre ce que chaque module peut faire sur ce serveur. Quand vous installez un module qui demande un accès à l'hôte, il apparaît ici avec un interrupteur par action. Les mises à jour qui demandent plus attendent ici votre décision.",
     "emptyTitle": "Aucun module installé",
     "errors": {
       "approval_required": "Ce module a besoin d'un accès à l'hôte. Approuvez-le dans la fenêtre d'installation du navigateur.",
       "unsigned_not_acknowledged": "Rien n’a été installé. Examinez à nouveau le module et confirmez que vous lui faites confiance.",
       "approval_stale": "Le paquet a changé depuis que vous l'avez consulté. Examinez la nouvelle liste et approuvez de nouveau.",
       "blocked_by_policy": "La politique de l'administrateur bloque une opération dont ce module a besoin. Rien n'a été modifié.",
+      "operation_unavailable": "Une opération dont ce module a besoin n'est pas disponible sur ce déploiement. Rien n'a été modifié.",
       "locked_by_deployment": "L’accès à l’hôte est verrouillé. Vous ne pouvez pas le modifier ici.",
       "install_locked_deployment": "Installation non mise en file. L'administrateur du serveur a désactivé les modifications des autorisations de l'hôte dans le navigateur.",
       "install_locked_no_auth": "Installation non mise en file. La connexion des utilisateurs est désactivée, donc ce serveur n'autorise pas les modifications des autorisations de l'hôte dans le navigateur.",
@@ -1044,7 +1066,15 @@
       "queuedBody": "Elle est en file d'attente et s'exécute en arrière-plan.",
       "cancellingTitle": "Annulation de la mise à jour de {{name}}",
       "failedTitle": "La mise à jour de {{name}} vers {{version}} a échoué",
-      "reviewAgain": "Examiner à nouveau"
+      "reviewAgain": "Examiner à nouveau",
+      "adds": "Nouvel accès demandé :"
+    },
+    "nothingAllowed": "Rien d'autorisé pour l'instant",
+    "allowedCount": "{{allowed}} sur {{total}} autorisés",
+    "sections": {
+      "waiting": "En attente de votre décision",
+      "waitingHint": "Ces mises à jour demandent plus d'accès que la version que vous utilisez. Rien ne change tant que vous n'approuvez pas.",
+      "allowedHint": "Ce que chaque module peut faire sur ce serveur. Désactivez un interrupteur pour retirer cet accès."
     }
   },
   "oauthClient": {
@@ -1216,7 +1246,8 @@
     "reviewBody": "Le paquet demande plus d'accès à l'hôte que vous n'en avez approuvé. Vérifiez à nouveau la liste avant l'installation.",
     "refused": "{{name}} n'a pas été mis en file. {{reason}}",
     "noAnswer": "Le serveur n'a pas répondu pour celui-ci.",
-    "notInLibrary": "Ce module n'est plus dans vos bibliothèques."
+    "notInLibrary": "Ce module n'est plus dans vos bibliothèques.",
+    "remove": "Retirer de la file"
   },
   "plugins": {
     "views": {
@@ -1746,7 +1777,13 @@
     "roleOptional": "Facultatif",
     "chooseFor": "Choisir un agent pour {{role}}",
     "chooseAgent": "Choisir un agent",
-    "changedElsewhere": "Votre configuration a changé ailleurs pendant que cette page était ouverte. Rien n'a été enregistré. Vérifiez-la et enregistrez à nouveau."
+    "changedElsewhere": "Votre configuration a changé ailleurs pendant que cette page était ouverte. Rien n'a été enregistré. Vérifiez-la et enregistrez à nouveau.",
+    "runsLimit": {
+      "set": "<b>Exécutions simultanées :</b> {{count}}, défini sur l'agent.",
+      "none": "<b>Exécutions simultanées :</b> pas de limite supplémentaire. Le serveur en autorise {{count}}.",
+      "change": "Modifier sur l'agent",
+      "add": "Définir une limite sur l'agent"
+    }
   },
   "rail": {
     "title": "Ce qu’il peut faire pour vous",
@@ -2023,5 +2060,49 @@
     "doneNote_many": "{{count}} modifications appliquées. Vous pouvez changer cela à tout moment sur la page du module.",
     "drawnByDone": "Affiché par LocalAI.",
     "addAddonWidens": "{{name}} peut déjà utiliser seul les actions des modules. Avec le module, il pourra utiliser ses actions sans surveillance : la case n'est donc pas cochée au départ."
+  },
+  "view": {
+    "label": "Affichage",
+    "list": "Liste",
+    "table": "Tableau"
+  },
+  "table": {
+    "label": "Modules complémentaires installés, en tableau",
+    "selectAll": "Sélectionner tous les modules",
+    "selectNamed": "Sélectionner {{name}}",
+    "openNamed": "Ouvrir les détails de {{name}}",
+    "name": "Nom",
+    "state": "État",
+    "adds": "Apporte",
+    "version": "Version",
+    "source": "Source",
+    "actions": "Actions",
+    "page": "Page"
+  },
+  "bulk": {
+    "label": "Actions sur les modules sélectionnés",
+    "selected_one": "{{count}} sélectionné",
+    "selected_other": "{{count}} sélectionnés",
+    "update": "Mettre à jour ({{count}})",
+    "turnOn": "Activer ({{count}})",
+    "turnOff": "Désactiver ({{count}})",
+    "remove": "Supprimer ({{count}})",
+    "clear": "Effacer la sélection",
+    "progress": "En cours : {{done}} sur {{total}} terminés",
+    "ended_one": "{{count}} module terminé",
+    "ended_other": "{{count}} modules terminés",
+    "endedFailed": "{{done}} terminés, {{failed}} en échec. Les échecs restent sélectionnés, avec la raison sur leur ligne.",
+    "close": "Fermer",
+    "failedRow": "Échec",
+    "row": {
+      "queued": "En attente",
+      "working": "En cours",
+      "done": "Terminé"
+    },
+    "removeTitle_one": "Supprimer {{count}} module ?",
+    "removeTitle_other": "Supprimer {{count}} modules ?",
+    "removeBody_one": "Il est désactivé et retiré de ce serveur. Ses données sont conservées : le réinstaller les retrouve. Rien n’est effacé.",
+    "removeBody_other": "Ils sont désactivés et retirés de ce serveur. Leurs données sont conservées : en réinstaller un les retrouve. Rien n’est effacé.",
+    "removeConfirm": "Supprimer {{count}}"
   }
 }

@@ -27,8 +27,9 @@ import (
 	"github.com/mudler/LocalAI/pkg/xsysinfo"
 )
 
-// addonInstance serves the instance operations of add-ons on a single node.
-// The broker refuses them elsewhere (addonSystemRefusal).
+// addonInstance serves the instance operations of add-ons. The ones that act
+// on one node (the node-bound operations) are refused where there is no single
+// node (addonSystemRefusal); the others run on every add-on owner.
 type addonInstance struct{ a *Application }
 
 // addonRunJob marks the job ID of an upgrade that an upgrade run accepted and
@@ -104,7 +105,7 @@ func (h addonInstance) InstallModel(ctx context.Context, name string) (string, e
 		return "", err
 	}
 	c := h.a.applicationConfig
-	models, err := gallery.AvailableGalleryModels(c.Galleries, c.SystemState)
+	models, _, err := gallery.AvailableGalleryModels(c.Galleries, c.SystemState)
 	if err != nil {
 		return "", err
 	}
@@ -143,7 +144,7 @@ func (h addonInstance) ListBackends(ctx context.Context) (hostops.BackendList, e
 		return hostops.BackendList{}, err
 	}
 	c := h.a.applicationConfig
-	available, err := gallery.AvailableBackends(c.BackendGalleries, c.SystemState)
+	available, _, err := gallery.AvailableBackends(c.BackendGalleries, c.SystemState)
 	if err != nil {
 		return hostops.BackendList{}, err
 	}
@@ -275,7 +276,7 @@ func (h addonInstance) InstallBackend(_ context.Context, name string) (string, e
 		return "", errAddonBackendInstallOff
 	}
 	c := h.a.applicationConfig
-	available, err := gallery.AvailableBackends(c.BackendGalleries, c.SystemState)
+	available, _, err := gallery.AvailableBackends(c.BackendGalleries, c.SystemState)
 	if err != nil {
 		return "", err
 	}

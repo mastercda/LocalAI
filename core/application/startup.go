@@ -486,6 +486,10 @@ func New(opts ...config.AppOption) (*Application, error) {
 		}
 	}
 
+	// Storage reclaim deletes through the gallery service, whose model manager
+	// the distributed wiring above may have replaced.
+	application.startStorageReclaim()
+
 	// The notification center needs the cluster message bus for its fan-out, so
 	// it starts after distributed wiring. It does not depend on the chats.
 	application.initNotifications()
@@ -656,6 +660,7 @@ func New(opts ...config.AppOption) (*Application, error) {
 
 	application.ModelLoader().SetBackendLoggingEnabled(options.EnableBackendLogging)
 	application.startPromptCache(options)
+	application.startLocalTelemetry(options)
 
 	// Safety-net cleanup if the application context is cancelled without
 	// the caller invoking Shutdown directly. This is fire-and-forget — it

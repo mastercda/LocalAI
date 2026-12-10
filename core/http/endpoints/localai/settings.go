@@ -327,6 +327,10 @@ func UpdateSettingsEndpoint(app *application.Application) echo.HandlerFunc {
 			return c.JSON(http.StatusBadRequest, schema.SettingsResponse{Success: false, Error: msg})
 		}
 
+		if err := config.ValidateReclaimSettings(settings); err != nil {
+			return c.JSON(http.StatusBadRequest, schema.SettingsResponse{Success: false, Error: "Invalid storage reclaim setting: " + err.Error()})
+		}
+
 		stripEnvAPIKeys(&settings, appConfig.FixedAPIKeys(startupConfig.ApiKeys))
 
 		// In distributed mode the memory settings and the other cluster-wide
@@ -585,6 +589,7 @@ func validateEgressSettings(s config.RuntimeSettings, body []byte, privateOn boo
 		{"chats_trigger_max_daily_cap", s.ChatsTriggerMaxDailyCap, config.MaxChatsTriggerMaxDailyCap},
 		{"chats_addon_runs_per_hour", s.ChatsAddonRunsPerHour, config.MaxChatsAddonRunsPerHour},
 		{"chats_addon_runs_at_once", s.ChatsAddonRunsAtOnce, config.MaxChatsAddonRunsAtOnce},
+		{"chats_agent_runs_at_once", s.ChatsAgentRunsAtOnce, config.MaxChatsAgentRunsAtOnce},
 		{"chats_addon_tool_calls_per_hour", s.ChatsAddonToolCallsPerHour, config.MaxChatsAddonToolCallsPerHour},
 		{"chats_addon_tool_calls_at_once", s.ChatsAddonToolCallsAtOnce, config.MaxChatsAddonToolCallsAtOnce},
 		{"chats_loop_max_runs", s.ChatsLoopMaxRuns, config.MaxChatsLoopMaxRuns},

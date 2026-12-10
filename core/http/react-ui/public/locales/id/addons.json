@@ -141,7 +141,8 @@
       "chat": "Aplikasi obrolan",
       "tools": "Alat",
       "models": "Model"
-    }
+    },
+    "adds": "Yang ditambahkannya"
   },
   "catalog": {
     "allLibraries": "Semua pustaka",
@@ -427,7 +428,7 @@
     "updateTo": "Pembaruan {{version}}",
     "needsSetup": "Perlu disiapkan"
   },
-  "supporting": "Perangkat lunak yang Anda pasang untuk memberi LocalAI halaman dan alat chat baru. Masing-masing berjalan sendiri dan hanya meminta yang dicantumkannya.",
+  "supporting": "Perangkat lunak yang memberi LocalAI halaman dan alat chat baru.",
   "tabs": {
     "apps": "Terpasang",
     "browse": "Cari add-on",
@@ -731,7 +732,10 @@
     "checkAgain": "Periksa sekarang",
     "open": "Buka Pembaruan",
     "cancelledNote": "Pembaruan {{name}} dibatalkan. Versi {{version}} tetap berjalan.",
-    "cancelling": "Membatalkan…"
+    "cancelling": "Membatalkan…",
+    "openCount_one": "Buka Pembaruan, {{count}} tersedia",
+    "openCount_other": "Buka Pembaruan, {{count}} tersedia",
+    "checkNowShort": "Periksa sekarang"
   },
   "install": {
     "stepsLabel": "Install steps",
@@ -837,7 +841,13 @@
     "title_one": "{{count}} add-on perlu disiapkan",
     "title_other": "{{count}} add-on perlu disiapkan",
     "connectionBody_one": "memiliki {{count}} koneksi yang belum bisa menjawab. {{reason}}",
-    "connectionBody_other": "memiliki {{count}} koneksi yang belum bisa menjawab. {{reason}}"
+    "connectionBody_other": "memiliki {{count}} koneksi yang belum bisa menjawab. {{reason}}",
+    "count_one": "{{count}} perlu perhatian Anda",
+    "count_other": "{{count}} perlu perhatian Anda",
+    "reviewAll": "Tinjau semua",
+    "hide": "Sembunyikan daftar",
+    "sumFailed": "{{name}} gagal dimulai",
+    "sumSetup": "{{name}} perlu disiapkan"
   },
   "meta": {
     "builtin": "Bawaan",
@@ -871,7 +881,7 @@
       "body": "Add-on ini meminta untuk mengatur nama pengguna dan kata sandi untuk registry berikut:",
       "title": "Kata sandi registry"
     },
-    "addonsTitle": "Add-on",
+    "addonsTitle": "Diizinkan",
     "approve": {
       "action": "Setujui dan perbarui",
       "body": "Versi {{current}} dari {{name}} tetap berjalan. Jika Anda setuju, versi baru dapat menjalankan aksi ini. Yang baru ditandai.",
@@ -915,12 +925,22 @@
       "turnOff": "Matikan",
       "turnOn": "Nyalakan",
       "typeLabel": "Untuk mengonfirmasi, ketik: {{phrase}}",
-      "withOptional": "Operasi opsional disertakan."
+      "withOptional": "Operasi opsional disertakan.",
+      "stateOn": "Aktif",
+      "stateOff": "Mati",
+      "revokeConfirmTitle": "Cabut semua izin menyeluruh?",
+      "revokeConfirmBody": "{{names}} kehilangan akses yang diberikan sakelar menyeluruh. Izin yang Anda berikan sendiri dan izin dari deployment tetap ada. Add-on yang kehilangan akses yang diwajibkannya akan berhenti."
     },
     "requiredNotAllowed": "Izin yang diperlukan belum diberikan untuk operasi berikut: {{ops}}.",
     "existingGrants": "Instalasi ini hanya menggunakan izin yang sudah ada. Tidak ada akses host baru yang diberikan.",
     "cannotInstallBlocked": "Add-on ini butuh {{ops}}, yang diblokir oleh kebijakan administrator. Add-on tidak dapat dipasang.",
     "cannotInstallUnsupported": "Add-on ini butuh {{ops}}, yang tidak didukung LocalAI ini. Add-on tidak dapat dipasang.",
+    "cannotInstallUnavailable": "Add-on ini membutuhkan {{ops}}, yang tidak tersedia di deployment ini. Add-on tidak dapat diinstal.",
+    "unavailable": {
+      "intro": "Operasi ini tidak dapat berjalan di sini. Operasi ini tidak ditawarkan untuk persetujuan dan tidak ada yang diberikan untuknya.",
+      "required": "Wajib",
+      "title": "Tidak tersedia di deployment ini"
+    },
     "chip": "Menunggu persetujuan",
     "confirm": {
       "revokeBody": "{{name}} kehilangan semua yang Anda atau sakelar umum izinkan. Izin dari deployment tetap. Jika kehilangan akses yang dibutuhkan, add-on berhenti.",
@@ -950,15 +970,17 @@
       "removed": "Aturan dihapus.",
       "target": "Berlaku untuk",
       "title": "Jangan pernah izinkan",
-      "willStop": "akan berhenti, membutuhkannya"
+      "willStop": "akan berhenti, membutuhkannya",
+      "addTitle": "Tambah aturan"
     },
-    "emptyBody": "Add-on yang meminta akses host muncul di sini setelah dipasang.",
+    "emptyBody": "Tab ini menampilkan apa yang boleh dilakukan setiap add-on di server ini. Saat Anda memasang add-on yang meminta akses host, add-on itu muncul di sini dengan satu sakelar untuk tiap tindakan. Pembaruan yang meminta lebih banyak menunggu keputusan Anda di sini.",
     "emptyTitle": "Belum ada add-on terpasang",
     "errors": {
       "approval_required": "Add-on ini butuh akses host. Setujui di dialog instalasi di browser.",
       "unsigned_not_acknowledged": "Tidak ada yang dipasang. Tinjau add-on lagi dan konfirmasikan bahwa Anda memercayainya.",
       "approval_stale": "Paket berubah sejak Anda melihatnya. Tinjau daftar baru dan setujui lagi.",
       "blocked_by_policy": "Kebijakan administrator memblokir operasi yang dibutuhkan add-on ini. Tidak ada yang diubah.",
+      "operation_unavailable": "Operasi yang dibutuhkan add-on ini tidak tersedia di deployment ini. Tidak ada yang diubah.",
       "locked_by_deployment": "Akses host dikunci. Anda tidak dapat mengubahnya di sini.",
       "install_locked_deployment": "Instalasi tidak masuk antrean. Administrator server menonaktifkan perubahan izin host dari browser.",
       "install_locked_no_auth": "Instalasi tidak masuk antrean. Masuk pengguna nonaktif, jadi server ini tidak mengizinkan perubahan izin host dari browser.",
@@ -1040,7 +1062,15 @@
       "queuedBody": "Pembaruan ada dalam antrean dan berjalan di latar belakang.",
       "cancellingTitle": "Membatalkan pembaruan {{name}}",
       "failedTitle": "Pembaruan {{name}} ke {{version}} gagal",
-      "reviewAgain": "Tinjau lagi"
+      "reviewAgain": "Tinjau lagi",
+      "adds": "Akses baru yang diminta:"
+    },
+    "nothingAllowed": "Belum ada yang diizinkan",
+    "allowedCount": "{{allowed}} dari {{total}} diizinkan",
+    "sections": {
+      "waiting": "Menunggu keputusan Anda",
+      "waitingHint": "Pembaruan ini meminta akses lebih banyak daripada versi yang Anda jalankan. Tidak ada yang berubah sampai Anda menyetujui.",
+      "allowedHint": "Apa yang boleh dilakukan setiap add-on di server ini. Matikan sakelar untuk mencabut akses itu."
     }
   },
   "oauthClient": {
@@ -1212,7 +1242,8 @@
     "reviewBody": "Paket meminta akses host lebih banyak daripada yang Anda setujui. Periksa daftarnya lagi sebelum dipasang.",
     "refused": "{{name}} tidak diantrekan. {{reason}}",
     "noAnswer": "Server tidak memberi jawaban untuk add-on ini.",
-    "notInLibrary": "Add-on ini tidak ada lagi di pustaka Anda."
+    "notInLibrary": "Add-on ini tidak ada lagi di pustaka Anda.",
+    "remove": "Keluarkan dari antrean"
   },
   "plugins": {
     "views": {
@@ -1741,7 +1772,13 @@
     "roleOptional": "Opsional",
     "chooseFor": "Pilih agen untuk {{role}}",
     "chooseAgent": "Pilih agen",
-    "changedElsewhere": "Penyiapan Anda berubah di tempat lain saat halaman ini terbuka. Tidak ada yang disimpan. Periksa lalu simpan lagi."
+    "changedElsewhere": "Penyiapan Anda berubah di tempat lain saat halaman ini terbuka. Tidak ada yang disimpan. Periksa lalu simpan lagi.",
+    "runsLimit": {
+      "set": "<b>Eksekusi bersamaan:</b> {{count}}, diatur pada agen.",
+      "none": "<b>Eksekusi bersamaan:</b> tanpa batas tambahan. Server mengizinkan {{count}}.",
+      "change": "Ubah pada agen",
+      "add": "Atur batas pada agen"
+    }
   },
   "rail": {
     "title": "Yang boleh dilakukan untuk Anda",
@@ -2007,5 +2044,49 @@
     "addonTold": "Add-on diberi tahu bahwa penyiapan Anda berubah. Ia hanya membaca apa yang Anda berikan izinnya.",
     "drawnByDone": "Digambar oleh LocalAI.",
     "addAddonWidens": "{{name}} sudah boleh memakai aksi add-on sendiri. Dengan add-on ini, agen dapat memakai aksinya saat tidak ada yang mengawasi, jadi awalnya tidak dicentang."
+  },
+  "view": {
+    "label": "Tampilan",
+    "list": "Daftar",
+    "table": "Tabel"
+  },
+  "table": {
+    "label": "Add-on terpasang dalam tabel",
+    "selectAll": "Pilih semua add-on",
+    "selectNamed": "Pilih {{name}}",
+    "openNamed": "Buka detail {{name}}",
+    "name": "Nama",
+    "state": "Status",
+    "adds": "Menambahkan",
+    "version": "Versi",
+    "source": "Sumber",
+    "actions": "Tindakan",
+    "page": "Halaman"
+  },
+  "bulk": {
+    "label": "Tindakan untuk add-on yang dipilih",
+    "selected_one": "{{count}} dipilih",
+    "selected_other": "{{count}} dipilih",
+    "update": "Perbarui ({{count}})",
+    "turnOn": "Aktifkan ({{count}})",
+    "turnOff": "Nonaktifkan ({{count}})",
+    "remove": "Hapus ({{count}})",
+    "clear": "Hapus pilihan",
+    "progress": "Berjalan: {{done}} dari {{total}} selesai",
+    "ended_one": "{{count}} add-on selesai",
+    "ended_other": "{{count}} add-on selesai",
+    "endedFailed": "{{done}} selesai, {{failed}} gagal. Yang gagal tetap terpilih, dengan alasannya di barisnya.",
+    "close": "Tutup",
+    "failedRow": "Gagal",
+    "row": {
+      "queued": "Menunggu",
+      "working": "Berjalan",
+      "done": "Selesai"
+    },
+    "removeTitle_one": "Hapus {{count}} add-on?",
+    "removeTitle_other": "Hapus {{count}} add-on?",
+    "removeBody_one": "Add-on dinonaktifkan dan dihapus dari server ini. Datanya tetap disimpan, jadi memasangnya lagi akan memakainya kembali. Tidak ada yang dihapus.",
+    "removeBody_other": "Add-on dinonaktifkan dan dihapus dari server ini. Datanya tetap disimpan, jadi memasangnya lagi akan memakainya kembali. Tidak ada yang dihapus.",
+    "removeConfirm": "Hapus {{count}}"
   }
 }

@@ -319,5 +319,29 @@
       "another": "Weiteren Worker hinzufügen",
       "done": "Fertig"
     }
+  },
+  "telemetry": {
+    "label": "Live-Messwerte",
+    "throughput": "Durchsatz",
+    "powerDraw": "GPU-Leistungsaufnahme",
+    "power": "GPU-Leistung",
+    "generated": "erzeugt",
+    "ownReading": "Eigene Messung des Workers",
+    "ownReadingHost": "Eigene Messung dieser Maschine",
+    "prompt": "Prompt {{value}} tok/s",
+    "firstToken": "erstes Token p50 {{value}} s",
+    "wattsPerTps": "{{value}} W pro tok/s",
+    "energy": "{{value}} Wh pro 1k Token, abgeleitet",
+    "reporting": "{{reporting}} von {{total}} melden",
+    "lastHour": "Letzte Stunde",
+    "lastHourTps": "Erzeugte Token pro Sekunde",
+    "graphAltTps": "Letzte Stunde erzeugter Token pro Sekunde, von {{min}} bis {{max}}",
+    "graphAltPower": "Letzte Stunde der GPU-Leistung in Watt, von {{min}} bis {{max}}",
+    "graphAltGpu": "Letzte Stunde der GPU-Auslastung in Prozent, von {{min}} bis {{max}}",
+    "windows": "Raten: letzte 10 s · erstes Token: letzte 5 min",
+    "generatedWindow": "erzeugt, letzte 10 s",
+    "hot": "Heiß",
+    "nearlyFull": "Fast voll",
+    "notReported": "Nicht gemeldet"
   }
 }

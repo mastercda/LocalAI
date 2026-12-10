@@ -1,5 +1,5 @@
 
-IK_LLAMA_VERSION?=4c44dea7edeeadd5099b5c6df94bc6ff73b69aa3
+IK_LLAMA_VERSION?=0af42f7cc83f972509574e6181d223cc08c5d83e
 LLAMA_REPO?=https://github.com/ikawrakow/ik_llama.cpp
 
 CMAKE_ARGS?=

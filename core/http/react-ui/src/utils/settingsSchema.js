@@ -149,19 +149,19 @@ export const FIELDS = [
     desc: 'Context window size for models that do not set their own. Leave it empty for automatic: LocalAI picks the window from the model and the memory of this machine.', placeholder: 'Automatic', min: 0 },
   { key: 'artifact_download_concurrency', group: 'speed', was: 'performance', kind: 'int', label: 'Artifact Download Concurrency',
     desc: 'Maximum artifact files downloaded at once. 1 downloads one after the other.', default: 1, min: 1 },
-  { key: 'max_concurrent_backend_operations', group: 'backends', was: 'backends', kind: 'int', label: 'Concurrent backend operations',
-    desc: 'How many backend installs, upgrades and deletes run at once. The default is 2; 1 runs them one after the other. Operations on the same backend never overlap.', default: 2, min: 1 },
-  { key: 'max_concurrent_model_operations', group: 'backends', was: 'backends', kind: 'int', label: 'Concurrent model operations',
-    desc: 'How many model installs, upgrades and deletes run at once. The default is 2; 1 runs them one after the other. Operations on the same model never overlap.', default: 2, min: 1 },
   { key: 'f16', group: 'speed', was: 'performance', kind: 'bool', label: 'F16 precision',
     desc: 'Use 16-bit floating point for reduced memory use.', default: false },
 
   // ---- Backends and galleries ----------------------------------------------
+  { key: 'max_concurrent_backend_operations', group: 'backends', was: 'backends', kind: 'int', label: 'Concurrent backend operations',
+    desc: 'How many backend installs, upgrades and deletes run at once. The default is 2; 1 runs them one after the other. Operations on the same backend never overlap.', default: 2, min: 1 },
+  { key: 'max_concurrent_model_operations', group: 'backends', was: 'backends', kind: 'int', label: 'Concurrent model operations',
+    desc: 'How many model installs, upgrades and deletes run at once. The default is 2; 1 runs them one after the other. Operations on the same model never overlap.', default: 2, min: 1 },
   { key: 'official_libraries', group: 'backends', was: 'backends', kind: 'bool', label: 'Use official libraries',
     desc: 'Read the default library sources of add-ons, backends and models. Off hides them from search and from the model and backend lists; they stay on the Libraries tab, shown as off, and come back when this is on. Libraries you added are not affected.', default: true },
   { key: 'auto_upgrade_backends', group: 'backends', was: 'backends', kind: 'bool', label: 'Update backends automatically',
     desc: 'Update backends when a new version is found.', default: false },
-  { key: 'auto_upgrade_addons', group: 'backends', was: 'backends', kind: 'bool', label: 'Update add-ons automatically',
+  { key: 'auto_upgrade_addons', group: 'addons', was: 'backends', kind: 'bool', label: 'Update add-ons automatically',
     desc: 'Update installed add-ons when their library lists a newer version. Each update runs the same checks as an update you start by hand, including the backup.', default: false },
   { key: 'prefer_development_backends', group: 'backends', was: 'backends', kind: 'bool', label: 'Prefer development backends',
     desc: 'Show development backend versions first in the backends gallery.', default: false },
@@ -368,10 +368,13 @@ export const FIELDS = [
   // The agent runs of add-ons (core/config/runtime_settings_registry.go; read
   // at each start, so live).
   { key: 'chats_addon_runs_per_hour', group: 'tools', was: 'chats', kind: 'int', label: 'Add-on agent runs per hour',
-    desc: 'How many runs of your agents one add-on may start in an hour for one person who lets it (1 to 1000). All the agents that the person lets the add-on run share this limit.',
+    desc: 'How many runs of agents one add-on may start in an hour for one person (1 to 1000). All the agents the person lets it run share this number. An agent has no hourly limit of its own. A run that waits counts when it starts.',
     placeholder: '120', default: 120, min: 1, max: 1000, apply: 'live' },
+  { key: 'chats_agent_runs_at_once', group: 'tools', was: 'chats', kind: 'int', label: 'Agent runs at once',
+    desc: 'How many runs of agents may be going at the same time on this server, from chats, triggers and add-ons, for all people (1 to 1000). It is also the most that an agent can be set to in its own Runs at once. A further run waits until one ends.',
+    placeholder: '32', default: 32, min: 1, max: 1000, apply: 'live' },
   { key: 'chats_addon_runs_at_once', group: 'tools', was: 'chats', kind: 'int', label: 'Add-on agent runs at once',
-    desc: 'How many of those runs may be going at the same time (1 to 32). A further start is refused until one ends.',
+    desc: 'How many runs of agents one add-on may have going at the same time for one person (1 to 32). It works inside Agent runs at once and inside the Runs at once of each agent: the lowest number decides. A further run waits until one ends.',
     placeholder: '4', default: 4, min: 1, max: 32, apply: 'live' },
   { key: 'chats_addon_tool_calls_per_hour', group: 'tools', was: 'chats', kind: 'int', label: 'Add-on tool calls per hour',
     desc: 'How many reading tools one add-on may call directly in an hour for one person who lets it (1 to 10000).',
@@ -627,7 +630,11 @@ export function isChanged(field, s) {
 
 // ---- Search ------------------------------------------------------------------
 
-export function groupOf(id) { return GROUPS.find(g => g.id === id) }
+// The Add-ons group is not in GROUPS: the Settings page draws it after them,
+// and it holds the add-on settings (auto_upgrade_addons) that used to sit in
+// "Backends and galleries".
+export const ADDONS_GROUP_INFO = { id: 'addons', label: 'Add-ons', hint: 'Updates and limits that apply to add-ons' }
+export function groupOf(id) { return GROUPS.find(g => g.id === id) || (id === ADDONS_GROUP_INFO.id ? ADDONS_GROUP_INFO : undefined) }
 
 // Fields matching every word of the query, by name, description, wire key, the
 // group, the old section name, and the current value of a short text.

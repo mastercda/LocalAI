@@ -182,7 +182,7 @@ func GetHostGrants(g *gateway.Gateway, db *gorm.DB, opts ...Option) echo.Handler
 
 // PreviewHostGrants previews what an install would ask for.
 // @Summary Preview the host access an install or upgrade would ask for (administrators)
-// @Description Administrators only (an administrator's session or API key). The owner resolves and stages the release, reads the verified manifest of the staged package, computes the answer against the policy and discards the stage. Returns the digest of the staged package, the requested operations with plain text and risk, and for each one held (already allowed), grantable, blocked (a deny rule, which wins over every grant) or unsupported; canInstall false with blockedRequired when a required operation is blocked; whether the blanket approval would grant on install; the revision of the grants document; and a single-use nonce (five minutes, bound to the caller's credential, the add-on, the digest and the revision) that the install must present. Operations granted before an earlier uninstall carry hinted true so the dialog may tick them; a hint grants nothing. Changes no state.
+// @Description Administrators only (an administrator's session or API key). The owner resolves and stages the release, reads the verified manifest of the staged package, computes the answer against the policy and discards the stage. Returns the digest of the staged package, the requested operations with plain text and risk, and for each one held (already allowed), grantable, blocked (a deny rule, which wins over every grant) or unsupported; canInstall false with blockedRequired when a required operation is blocked; the declared operations this deployment cannot run in unavailable, with the reason (not offered for approval; a required one makes canInstall false); whether the blanket approval would grant on install; the revision of the grants document; and a single-use nonce (five minutes, bound to the caller's credential, the add-on, the digest and the revision) that the install must present. Operations granted before an earlier uninstall carry hinted true so the dialog may tick them; a hint grants nothing. Changes no state.
 // @Tags Addons
 // @Accept json
 // @Produce json
@@ -208,7 +208,7 @@ func PreviewHostGrants(g *gateway.Gateway, db *gorm.DB, opts ...Option) echo.Han
 // @Failure 400 {object} AddonErrorResponse "Malformed request"
 // @Failure 401 {object} AddonErrorResponse "Named authentication required"
 // @Failure 403 {object} AddonErrorResponse "Not a human surface (not_human_surface), locked_by_deployment, blocked_by_policy, approval_required, unsigned_not_acknowledged, or administration denied"
-// @Failure 409 {object} AddonErrorResponse "revision_conflict or approval_stale"
+// @Failure 409 {object} AddonErrorResponse "revision_conflict, approval_stale or operation_unavailable"
 // @Failure 503 {object} AddonErrorResponse "Unavailable, or outcome_unknown (with operationId)"
 // @Router /api/addons/host-grants/install [post]
 func InstallWithHostGrants(g *gateway.Gateway, db *gorm.DB, opts ...Option) echo.HandlerFunc {
@@ -231,7 +231,7 @@ func InstallWithHostGrants(g *gateway.Gateway, db *gorm.DB, opts ...Option) echo
 // @Failure 401 {object} AddonErrorResponse "Named authentication required"
 // @Failure 403 {object} AddonErrorResponse "not_human_surface, locked_by_deployment, blocked_by_policy or administration denied"
 // @Failure 404 {object} AddonErrorResponse "The add-on is not installed"
-// @Failure 409 {object} AddonErrorResponse "revision_conflict or operation_conflict"
+// @Failure 409 {object} AddonErrorResponse "revision_conflict, operation_conflict or operation_unavailable"
 // @Failure 503 {object} AddonErrorResponse "Unavailable, or outcome_unknown (with operationId)"
 // @Router /api/addons/host-grants/{addonId} [put]
 func EditHostGrants(g *gateway.Gateway, db *gorm.DB, opts ...Option) echo.HandlerFunc {
