@@ -99546,3 +99546,34 @@
         top_p: 0.95
       template:
         use_tokenizer_template: true
+- kind: model
+  id: bluetts-v3
+  name: bluetts-v3
+  version: 0.0.0-gallery.a0af6bef6c78
+  description: |
+    BlueTTS v3 ONNX text-to-speech. The BlueTTS backend downloads the model
+    bundle from Hugging Face when it is first loaded.
+  urls:
+    - https://huggingface.co/notmax123/BlueV3-onnx
+  tags:
+    - text-to-speech
+    - tts
+    - CPU
+    - ONNX
+  channel: gallery
+  policy:
+    requireSignature: false
+  schemaVersion: 1
+  model:
+    backend: bluetts
+    configFile:
+      backend: bluetts
+      parameters:
+        model: ""
+      options:
+        - model_id:notmax123/BlueV3-onnx
+        - voice:noa
+        - language:he
+    overrides:
+      known_usecases:
+        - tts
