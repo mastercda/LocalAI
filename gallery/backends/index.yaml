@@ -6422,8 +6422,6 @@
   license: MIT
   mirrors:
     - oci://localai/localai-backends:latest-windows-amd64-localai-proxy
-  # Unpinned until backend-jobs-windows pushes the image once; pin it with
-  # backendcatalog --repin afterwards.
   mutable: true
   name: windows-localai-proxy
   os: windows
@@ -8373,8 +8371,6 @@
   license: mit
   mirrors:
     - oci://localai/localai-backends:latest-windows-amd64-llama-cpp
-  # Unpinned until backend-jobs-windows pushes the image once; pin it with
-  # backendcatalog --repin afterwards.
   mutable: true
   name: windows-llama-cpp
   os: windows
@@ -41479,4 +41475,604 @@
     - CPU
   urls:
     - https://huggingface.co/notmax123/BlueV3-onnx
+  version: 0.0.0-development
+- alias: neutts
+  capabilities:
+    amd: rocm-neutts
+    default: cpu-neutts
+    intel: intel-neutts
+    metal: metal-neutts
+    nvidia: cuda12-neutts
+    nvidia-cuda-12: cuda12-neutts
+    nvidia-cuda-13: cuda13-neutts
+    nvidia-l4t: nvidia-l4t-neutts
+    nvidia-l4t-cuda-12: nvidia-l4t-neutts
+    nvidia-l4t-cuda-13: cuda13-nvidia-l4t-arm64-neutts
+  channel: latest
+  description: |
+    NeuTTS 2.0 text-to-speech: NeuTTS Mini 1 (small multilingual streaming model with voice cloning) and NeuTTS-2E (emotional English TTS), plus the earlier Air and Nano models.
+  id: neutts
+  kind: backend
+  license: other
+  name: neutts
+  schemaVersion: 1
+  tags:
+    - text-to-speech
+    - TTS
+    - voice-cloning
+  urls:
+    - https://github.com/neuphonic/neutts
+    - https://huggingface.co/neuphonic/neutts-mini-1
+  version: 0.0.0-latest
+- alias: neutts
+  capabilities:
+    amd: rocm-neutts-development
+    default: cpu-neutts-development
+    intel: intel-neutts-development
+    metal: metal-neutts-development
+    nvidia: cuda12-neutts-development
+    nvidia-cuda-12: cuda12-neutts-development
+    nvidia-cuda-13: cuda13-neutts-development
+    nvidia-l4t: nvidia-l4t-neutts-development
+    nvidia-l4t-cuda-12: nvidia-l4t-neutts-development
+    nvidia-l4t-cuda-13: cuda13-nvidia-l4t-arm64-neutts-development
+  channel: development
+  description: |
+    NeuTTS 2.0 text-to-speech: NeuTTS Mini 1 (small multilingual streaming model with voice cloning) and NeuTTS-2E (emotional English TTS), plus the earlier Air and Nano models.
+  id: neutts-development
+  kind: backend
+  license: other
+  name: neutts-development
+  schemaVersion: 1
+  tags:
+    - text-to-speech
+    - TTS
+    - voice-cloning
+  urls:
+    - https://github.com/neuphonic/neutts
+    - https://huggingface.co/neuphonic/neutts-mini-1
+  version: 0.0.0-development
+- alias: neutts
+  arch: amd64
+  artifact: oci://quay.io/go-skynet/local-ai-backends:latest-cpu-neutts
+  capabilities:
+    amd: rocm-neutts
+    default: cpu-neutts
+    intel: intel-neutts
+    metal: metal-neutts
+    nvidia: cuda12-neutts
+    nvidia-cuda-12: cuda12-neutts
+    nvidia-cuda-13: cuda13-neutts
+    nvidia-l4t: nvidia-l4t-neutts
+    nvidia-l4t-cuda-12: nvidia-l4t-neutts
+    nvidia-l4t-cuda-13: cuda13-nvidia-l4t-arm64-neutts
+  channel: latest
+  description: |
+    NeuTTS 2.0 text-to-speech: NeuTTS Mini 1 (small multilingual streaming model with voice cloning) and NeuTTS-2E (emotional English TTS), plus the earlier Air and Nano models.
+  id: cpu-neutts
+  kind: backend
+  license: other
+  mirrors:
+    - oci://localai/localai-backends:latest-cpu-neutts
+  mutable: true
+  name: cpu-neutts
+  os: linux
+  schemaVersion: 1
+  tags:
+    - text-to-speech
+    - TTS
+    - voice-cloning
+  urls:
+    - https://github.com/neuphonic/neutts
+    - https://huggingface.co/neuphonic/neutts-mini-1
+  version: 0.0.0-latest
+- alias: neutts
+  arch: amd64
+  artifact: oci://quay.io/go-skynet/local-ai-backends:master-cpu-neutts
+  capabilities:
+    amd: rocm-neutts
+    default: cpu-neutts
+    intel: intel-neutts
+    metal: metal-neutts
+    nvidia: cuda12-neutts
+    nvidia-cuda-12: cuda12-neutts
+    nvidia-cuda-13: cuda13-neutts
+    nvidia-l4t: nvidia-l4t-neutts
+    nvidia-l4t-cuda-12: nvidia-l4t-neutts
+    nvidia-l4t-cuda-13: cuda13-nvidia-l4t-arm64-neutts
+  channel: development
+  description: |
+    NeuTTS 2.0 text-to-speech: NeuTTS Mini 1 (small multilingual streaming model with voice cloning) and NeuTTS-2E (emotional English TTS), plus the earlier Air and Nano models.
+  id: cpu-neutts-development
+  kind: backend
+  license: other
+  mirrors:
+    - oci://localai/localai-backends:master-cpu-neutts
+  mutable: true
+  name: cpu-neutts-development
+  os: linux
+  schemaVersion: 1
+  tags:
+    - text-to-speech
+    - TTS
+    - voice-cloning
+  urls:
+    - https://github.com/neuphonic/neutts
+    - https://huggingface.co/neuphonic/neutts-mini-1
+  version: 0.0.0-development
+- alias: neutts
+  arch: amd64
+  artifact: oci://quay.io/go-skynet/local-ai-backends:latest-gpu-nvidia-cuda-12-neutts
+  capabilities:
+    amd: rocm-neutts
+    default: cpu-neutts
+    intel: intel-neutts
+    metal: metal-neutts
+    nvidia: cuda12-neutts
+    nvidia-cuda-12: cuda12-neutts
+    nvidia-cuda-13: cuda13-neutts
+    nvidia-l4t: nvidia-l4t-neutts
+    nvidia-l4t-cuda-12: nvidia-l4t-neutts
+    nvidia-l4t-cuda-13: cuda13-nvidia-l4t-arm64-neutts
+  channel: latest
+  description: |
+    NeuTTS 2.0 text-to-speech: NeuTTS Mini 1 (small multilingual streaming model with voice cloning) and NeuTTS-2E (emotional English TTS), plus the earlier Air and Nano models.
+  id: cuda12-neutts
+  kind: backend
+  license: other
+  mirrors:
+    - oci://localai/localai-backends:latest-gpu-nvidia-cuda-12-neutts
+  mutable: true
+  name: cuda12-neutts
+  os: linux
+  schemaVersion: 1
+  tags:
+    - text-to-speech
+    - TTS
+    - voice-cloning
+  urls:
+    - https://github.com/neuphonic/neutts
+    - https://huggingface.co/neuphonic/neutts-mini-1
+  version: 0.0.0-latest
+- alias: neutts
+  arch: amd64
+  artifact: oci://quay.io/go-skynet/local-ai-backends:master-gpu-nvidia-cuda-12-neutts
+  capabilities:
+    amd: rocm-neutts
+    default: cpu-neutts
+    intel: intel-neutts
+    metal: metal-neutts
+    nvidia: cuda12-neutts
+    nvidia-cuda-12: cuda12-neutts
+    nvidia-cuda-13: cuda13-neutts
+    nvidia-l4t: nvidia-l4t-neutts
+    nvidia-l4t-cuda-12: nvidia-l4t-neutts
+    nvidia-l4t-cuda-13: cuda13-nvidia-l4t-arm64-neutts
+  channel: development
+  description: |
+    NeuTTS 2.0 text-to-speech: NeuTTS Mini 1 (small multilingual streaming model with voice cloning) and NeuTTS-2E (emotional English TTS), plus the earlier Air and Nano models.
+  id: cuda12-neutts-development
+  kind: backend
+  license: other
+  mirrors:
+    - oci://localai/localai-backends:master-gpu-nvidia-cuda-12-neutts
+  mutable: true
+  name: cuda12-neutts-development
+  os: linux
+  schemaVersion: 1
+  tags:
+    - text-to-speech
+    - TTS
+    - voice-cloning
+  urls:
+    - https://github.com/neuphonic/neutts
+    - https://huggingface.co/neuphonic/neutts-mini-1
+  version: 0.0.0-development
+- alias: neutts
+  arch: amd64
+  artifact: oci://quay.io/go-skynet/local-ai-backends:latest-gpu-nvidia-cuda-13-neutts
+  capabilities:
+    amd: rocm-neutts
+    default: cpu-neutts
+    intel: intel-neutts
+    metal: metal-neutts
+    nvidia: cuda12-neutts
+    nvidia-cuda-12: cuda12-neutts
+    nvidia-cuda-13: cuda13-neutts
+    nvidia-l4t: nvidia-l4t-neutts
+    nvidia-l4t-cuda-12: nvidia-l4t-neutts
+    nvidia-l4t-cuda-13: cuda13-nvidia-l4t-arm64-neutts
+  channel: latest
+  description: |
+    NeuTTS 2.0 text-to-speech: NeuTTS Mini 1 (small multilingual streaming model with voice cloning) and NeuTTS-2E (emotional English TTS), plus the earlier Air and Nano models.
+  id: cuda13-neutts
+  kind: backend
+  license: other
+  mirrors:
+    - oci://localai/localai-backends:latest-gpu-nvidia-cuda-13-neutts
+  mutable: true
+  name: cuda13-neutts
+  os: linux
+  schemaVersion: 1
+  tags:
+    - text-to-speech
+    - TTS
+    - voice-cloning
+  urls:
+    - https://github.com/neuphonic/neutts
+    - https://huggingface.co/neuphonic/neutts-mini-1
+  version: 0.0.0-latest
+- alias: neutts
+  arch: amd64
+  artifact: oci://quay.io/go-skynet/local-ai-backends:master-gpu-nvidia-cuda-13-neutts
+  capabilities:
+    amd: rocm-neutts
+    default: cpu-neutts
+    intel: intel-neutts
+    metal: metal-neutts
+    nvidia: cuda12-neutts
+    nvidia-cuda-12: cuda12-neutts
+    nvidia-cuda-13: cuda13-neutts
+    nvidia-l4t: nvidia-l4t-neutts
+    nvidia-l4t-cuda-12: nvidia-l4t-neutts
+    nvidia-l4t-cuda-13: cuda13-nvidia-l4t-arm64-neutts
+  channel: development
+  description: |
+    NeuTTS 2.0 text-to-speech: NeuTTS Mini 1 (small multilingual streaming model with voice cloning) and NeuTTS-2E (emotional English TTS), plus the earlier Air and Nano models.
+  id: cuda13-neutts-development
+  kind: backend
+  license: other
+  mirrors:
+    - oci://localai/localai-backends:master-gpu-nvidia-cuda-13-neutts
+  mutable: true
+  name: cuda13-neutts-development
+  os: linux
+  schemaVersion: 1
+  tags:
+    - text-to-speech
+    - TTS
+    - voice-cloning
+  urls:
+    - https://github.com/neuphonic/neutts
+    - https://huggingface.co/neuphonic/neutts-mini-1
+  version: 0.0.0-development
+- alias: neutts
+  arch: amd64
+  artifact: oci://quay.io/go-skynet/local-ai-backends:latest-gpu-rocm-hipblas-neutts
+  capabilities:
+    amd: rocm-neutts
+    default: cpu-neutts
+    intel: intel-neutts
+    metal: metal-neutts
+    nvidia: cuda12-neutts
+    nvidia-cuda-12: cuda12-neutts
+    nvidia-cuda-13: cuda13-neutts
+    nvidia-l4t: nvidia-l4t-neutts
+    nvidia-l4t-cuda-12: nvidia-l4t-neutts
+    nvidia-l4t-cuda-13: cuda13-nvidia-l4t-arm64-neutts
+  channel: latest
+  description: |
+    NeuTTS 2.0 text-to-speech: NeuTTS Mini 1 (small multilingual streaming model with voice cloning) and NeuTTS-2E (emotional English TTS), plus the earlier Air and Nano models.
+  id: rocm-neutts
+  kind: backend
+  license: other
+  mirrors:
+    - oci://localai/localai-backends:latest-gpu-rocm-hipblas-neutts
+  mutable: true
+  name: rocm-neutts
+  os: linux
+  schemaVersion: 1
+  tags:
+    - text-to-speech
+    - TTS
+    - voice-cloning
+  urls:
+    - https://github.com/neuphonic/neutts
+    - https://huggingface.co/neuphonic/neutts-mini-1
+  version: 0.0.0-latest
+- alias: neutts
+  arch: amd64
+  artifact: oci://quay.io/go-skynet/local-ai-backends:master-gpu-rocm-hipblas-neutts
+  capabilities:
+    amd: rocm-neutts
+    default: cpu-neutts
+    intel: intel-neutts
+    metal: metal-neutts
+    nvidia: cuda12-neutts
+    nvidia-cuda-12: cuda12-neutts
+    nvidia-cuda-13: cuda13-neutts
+    nvidia-l4t: nvidia-l4t-neutts
+    nvidia-l4t-cuda-12: nvidia-l4t-neutts
+    nvidia-l4t-cuda-13: cuda13-nvidia-l4t-arm64-neutts
+  channel: development
+  description: |
+    NeuTTS 2.0 text-to-speech: NeuTTS Mini 1 (small multilingual streaming model with voice cloning) and NeuTTS-2E (emotional English TTS), plus the earlier Air and Nano models.
+  id: rocm-neutts-development
+  kind: backend
+  license: other
+  mirrors:
+    - oci://localai/localai-backends:master-gpu-rocm-hipblas-neutts
+  mutable: true
+  name: rocm-neutts-development
+  os: linux
+  schemaVersion: 1
+  tags:
+    - text-to-speech
+    - TTS
+    - voice-cloning
+  urls:
+    - https://github.com/neuphonic/neutts
+    - https://huggingface.co/neuphonic/neutts-mini-1
+  version: 0.0.0-development
+- alias: neutts
+  arch: amd64
+  artifact: oci://quay.io/go-skynet/local-ai-backends:latest-gpu-intel-neutts
+  capabilities:
+    amd: rocm-neutts
+    default: cpu-neutts
+    intel: intel-neutts
+    metal: metal-neutts
+    nvidia: cuda12-neutts
+    nvidia-cuda-12: cuda12-neutts
+    nvidia-cuda-13: cuda13-neutts
+    nvidia-l4t: nvidia-l4t-neutts
+    nvidia-l4t-cuda-12: nvidia-l4t-neutts
+    nvidia-l4t-cuda-13: cuda13-nvidia-l4t-arm64-neutts
+  channel: latest
+  description: |
+    NeuTTS 2.0 text-to-speech: NeuTTS Mini 1 (small multilingual streaming model with voice cloning) and NeuTTS-2E (emotional English TTS), plus the earlier Air and Nano models.
+  id: intel-neutts
+  kind: backend
+  license: other
+  mirrors:
+    - oci://localai/localai-backends:latest-gpu-intel-neutts
+  mutable: true
+  name: intel-neutts
+  os: linux
+  schemaVersion: 1
+  tags:
+    - text-to-speech
+    - TTS
+    - voice-cloning
+  urls:
+    - https://github.com/neuphonic/neutts
+    - https://huggingface.co/neuphonic/neutts-mini-1
+  version: 0.0.0-latest
+- alias: neutts
+  arch: amd64
+  artifact: oci://quay.io/go-skynet/local-ai-backends:master-gpu-intel-neutts
+  capabilities:
+    amd: rocm-neutts
+    default: cpu-neutts
+    intel: intel-neutts
+    metal: metal-neutts
+    nvidia: cuda12-neutts
+    nvidia-cuda-12: cuda12-neutts
+    nvidia-cuda-13: cuda13-neutts
+    nvidia-l4t: nvidia-l4t-neutts
+    nvidia-l4t-cuda-12: nvidia-l4t-neutts
+    nvidia-l4t-cuda-13: cuda13-nvidia-l4t-arm64-neutts
+  channel: development
+  description: |
+    NeuTTS 2.0 text-to-speech: NeuTTS Mini 1 (small multilingual streaming model with voice cloning) and NeuTTS-2E (emotional English TTS), plus the earlier Air and Nano models.
+  id: intel-neutts-development
+  kind: backend
+  license: other
+  mirrors:
+    - oci://localai/localai-backends:master-gpu-intel-neutts
+  mutable: true
+  name: intel-neutts-development
+  os: linux
+  schemaVersion: 1
+  tags:
+    - text-to-speech
+    - TTS
+    - voice-cloning
+  urls:
+    - https://github.com/neuphonic/neutts
+    - https://huggingface.co/neuphonic/neutts-mini-1
+  version: 0.0.0-development
+- alias: neutts
+  arch: amd64
+  artifact: oci://quay.io/go-skynet/local-ai-backends:latest-nvidia-l4t-neutts
+  capabilities:
+    amd: rocm-neutts
+    default: cpu-neutts
+    intel: intel-neutts
+    metal: metal-neutts
+    nvidia: cuda12-neutts
+    nvidia-cuda-12: cuda12-neutts
+    nvidia-cuda-13: cuda13-neutts
+    nvidia-l4t: nvidia-l4t-neutts
+    nvidia-l4t-cuda-12: nvidia-l4t-neutts
+    nvidia-l4t-cuda-13: cuda13-nvidia-l4t-arm64-neutts
+  channel: latest
+  description: |
+    NeuTTS 2.0 text-to-speech: NeuTTS Mini 1 (small multilingual streaming model with voice cloning) and NeuTTS-2E (emotional English TTS), plus the earlier Air and Nano models.
+  id: nvidia-l4t-neutts
+  kind: backend
+  license: other
+  mirrors:
+    - oci://localai/localai-backends:latest-nvidia-l4t-neutts
+  mutable: true
+  name: nvidia-l4t-neutts
+  os: linux
+  schemaVersion: 1
+  tags:
+    - text-to-speech
+    - TTS
+    - voice-cloning
+  urls:
+    - https://github.com/neuphonic/neutts
+    - https://huggingface.co/neuphonic/neutts-mini-1
+  version: 0.0.0-latest
+- alias: neutts
+  arch: amd64
+  artifact: oci://quay.io/go-skynet/local-ai-backends:master-nvidia-l4t-neutts
+  capabilities:
+    amd: rocm-neutts
+    default: cpu-neutts
+    intel: intel-neutts
+    metal: metal-neutts
+    nvidia: cuda12-neutts
+    nvidia-cuda-12: cuda12-neutts
+    nvidia-cuda-13: cuda13-neutts
+    nvidia-l4t: nvidia-l4t-neutts
+    nvidia-l4t-cuda-12: nvidia-l4t-neutts
+    nvidia-l4t-cuda-13: cuda13-nvidia-l4t-arm64-neutts
+  channel: development
+  description: |
+    NeuTTS 2.0 text-to-speech: NeuTTS Mini 1 (small multilingual streaming model with voice cloning) and NeuTTS-2E (emotional English TTS), plus the earlier Air and Nano models.
+  id: nvidia-l4t-neutts-development
+  kind: backend
+  license: other
+  mirrors:
+    - oci://localai/localai-backends:master-nvidia-l4t-neutts
+  mutable: true
+  name: nvidia-l4t-neutts-development
+  os: linux
+  schemaVersion: 1
+  tags:
+    - text-to-speech
+    - TTS
+    - voice-cloning
+  urls:
+    - https://github.com/neuphonic/neutts
+    - https://huggingface.co/neuphonic/neutts-mini-1
+  version: 0.0.0-development
+- alias: neutts
+  arch: arm64
+  artifact: oci://quay.io/go-skynet/local-ai-backends:latest-nvidia-l4t-cuda-13-arm64-neutts
+  capabilities:
+    amd: rocm-neutts
+    default: cpu-neutts
+    intel: intel-neutts
+    metal: metal-neutts
+    nvidia: cuda12-neutts
+    nvidia-cuda-12: cuda12-neutts
+    nvidia-cuda-13: cuda13-neutts
+    nvidia-l4t: nvidia-l4t-neutts
+    nvidia-l4t-cuda-12: nvidia-l4t-neutts
+    nvidia-l4t-cuda-13: cuda13-nvidia-l4t-arm64-neutts
+  channel: latest
+  description: |
+    NeuTTS 2.0 text-to-speech: NeuTTS Mini 1 (small multilingual streaming model with voice cloning) and NeuTTS-2E (emotional English TTS), plus the earlier Air and Nano models.
+  id: cuda13-nvidia-l4t-arm64-neutts
+  kind: backend
+  license: other
+  mirrors:
+    - oci://localai/localai-backends:latest-nvidia-l4t-cuda-13-arm64-neutts
+  mutable: true
+  name: cuda13-nvidia-l4t-arm64-neutts
+  os: linux
+  schemaVersion: 1
+  tags:
+    - text-to-speech
+    - TTS
+    - voice-cloning
+  urls:
+    - https://github.com/neuphonic/neutts
+    - https://huggingface.co/neuphonic/neutts-mini-1
+  version: 0.0.0-latest
+- alias: neutts
+  arch: arm64
+  artifact: oci://quay.io/go-skynet/local-ai-backends:master-nvidia-l4t-cuda-13-arm64-neutts
+  capabilities:
+    amd: rocm-neutts
+    default: cpu-neutts
+    intel: intel-neutts
+    metal: metal-neutts
+    nvidia: cuda12-neutts
+    nvidia-cuda-12: cuda12-neutts
+    nvidia-cuda-13: cuda13-neutts
+    nvidia-l4t: nvidia-l4t-neutts
+    nvidia-l4t-cuda-12: nvidia-l4t-neutts
+    nvidia-l4t-cuda-13: cuda13-nvidia-l4t-arm64-neutts
+  channel: development
+  description: |
+    NeuTTS 2.0 text-to-speech: NeuTTS Mini 1 (small multilingual streaming model with voice cloning) and NeuTTS-2E (emotional English TTS), plus the earlier Air and Nano models.
+  id: cuda13-nvidia-l4t-arm64-neutts-development
+  kind: backend
+  license: other
+  mirrors:
+    - oci://localai/localai-backends:master-nvidia-l4t-cuda-13-arm64-neutts
+  mutable: true
+  name: cuda13-nvidia-l4t-arm64-neutts-development
+  os: linux
+  schemaVersion: 1
+  tags:
+    - text-to-speech
+    - TTS
+    - voice-cloning
+  urls:
+    - https://github.com/neuphonic/neutts
+    - https://huggingface.co/neuphonic/neutts-mini-1
+  version: 0.0.0-development
+- alias: neutts
+  arch: arm64
+  artifact: oci://quay.io/go-skynet/local-ai-backends:latest-metal-darwin-arm64-neutts
+  capabilities:
+    amd: rocm-neutts
+    default: cpu-neutts
+    intel: intel-neutts
+    metal: metal-neutts
+    nvidia: cuda12-neutts
+    nvidia-cuda-12: cuda12-neutts
+    nvidia-cuda-13: cuda13-neutts
+    nvidia-l4t: nvidia-l4t-neutts
+    nvidia-l4t-cuda-12: nvidia-l4t-neutts
+    nvidia-l4t-cuda-13: cuda13-nvidia-l4t-arm64-neutts
+  channel: latest
+  description: |
+    NeuTTS 2.0 text-to-speech: NeuTTS Mini 1 (small multilingual streaming model with voice cloning) and NeuTTS-2E (emotional English TTS), plus the earlier Air and Nano models.
+  id: metal-neutts
+  kind: backend
+  license: other
+  mirrors:
+    - oci://localai/localai-backends:latest-metal-darwin-arm64-neutts
+  mutable: true
+  name: metal-neutts
+  os: darwin
+  schemaVersion: 1
+  tags:
+    - text-to-speech
+    - TTS
+    - voice-cloning
+  urls:
+    - https://github.com/neuphonic/neutts
+    - https://huggingface.co/neuphonic/neutts-mini-1
+  version: 0.0.0-latest
+- alias: neutts
+  arch: arm64
+  artifact: oci://quay.io/go-skynet/local-ai-backends:master-metal-darwin-arm64-neutts
+  capabilities:
+    amd: rocm-neutts
+    default: cpu-neutts
+    intel: intel-neutts
+    metal: metal-neutts
+    nvidia: cuda12-neutts
+    nvidia-cuda-12: cuda12-neutts
+    nvidia-cuda-13: cuda13-neutts
+    nvidia-l4t: nvidia-l4t-neutts
+    nvidia-l4t-cuda-12: nvidia-l4t-neutts
+    nvidia-l4t-cuda-13: cuda13-nvidia-l4t-arm64-neutts
+  channel: development
+  description: |
+    NeuTTS 2.0 text-to-speech: NeuTTS Mini 1 (small multilingual streaming model with voice cloning) and NeuTTS-2E (emotional English TTS), plus the earlier Air and Nano models.
+  id: metal-neutts-development
+  kind: backend
+  license: other
+  mirrors:
+    - oci://localai/localai-backends:master-metal-darwin-arm64-neutts
+  mutable: true
+  name: metal-neutts-development
+  os: darwin
+  schemaVersion: 1
+  tags:
+    - text-to-speech
+    - TTS
+    - voice-cloning
+  urls:
+    - https://github.com/neuphonic/neutts
+    - https://huggingface.co/neuphonic/neutts-mini-1
   version: 0.0.0-development

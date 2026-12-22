@@ -134,6 +134,7 @@ var defaultImporters = []Importer{
 	&KokoroImporter{},
 	&KittenTTSImporter{},
 	&ChatterboxImporter{},
+	&NeuTTSImporter{},
 	&VibeVoiceCppImporter{},
 	&CoquiImporter{},
 	// Image/Video (Batch 3)

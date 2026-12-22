@@ -13,6 +13,10 @@
       "path": "backend/go/avatarforcing-cpp/",
       "os": ["linux"]
     },
+    "bluetts": {
+      "path": "backend/python/bluetts/",
+      "os": ["linux"]
+    },
     "bonsai": {
       "path": "backend/cpp/bonsai/",
       "os": ["linux"]
@@ -171,6 +175,10 @@
     },
     "nemo-speech-cpp": {
       "path": "backend/go/nemo-speech-cpp/",
+      "os": ["linux", "darwin"]
+    },
+    "neutts": {
+      "path": "backend/python/neutts/",
       "os": ["linux", "darwin"]
     },
     "omnivoice-cpp": {

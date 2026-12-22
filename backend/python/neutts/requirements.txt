@@ -1,0 +1,6 @@
+# NeuTTS 2.0 runtime, CPU PyTorch wheels by default (needed by NeuTTS-2E and
+# the legacy NeuTTS models; NeuTTS Mini 1 needs no PyTorch).
+grpcio==1.71.0
+protobuf
+certifi
+packaging==24.1

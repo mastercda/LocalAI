@@ -82299,3 +82299,61 @@
   overrides:
     known_usecases:
       - tts
+- name: neutts-mini-1
+  description: |
+    NeuTTS Mini 1, Neuphonic's small multilingual text-to-speech model with
+    streaming synthesis and zero-shot voice cloning. Supports 22 built-in
+    voices across nine languages. The model is gated on Hugging Face: accept
+    its license and set HF_TOKEN before loading. The neutts backend downloads
+    the model on first load.
+  license: other
+  urls:
+    - https://huggingface.co/neuphonic/neutts-mini-1
+    - https://github.com/neuphonic/neutts
+  tags:
+    - text-to-speech
+    - tts
+    - voice-cloning
+    - multilingual
+    - streaming
+  backend: neutts
+  config_file:
+    backend: neutts
+    options:
+      - model_id:neuphonic/neutts-mini-1
+      - engine:mini
+      - voice:amelia
+      - language:en
+    parameters:
+      model: ""
+  overrides:
+    known_usecases:
+      - tts
+- name: neutts-2e
+  description: |
+    NeuTTS-2E, Neuphonic's expressive English text-to-speech model with four
+    speakers and seven emotions. The model is gated on Hugging Face: accept its
+    license and set HF_TOKEN before loading. Needs the neutts[torch] extra; the
+    neutts backend downloads the model on first load.
+  license: apache-2.0
+  urls:
+    - https://huggingface.co/neuphonic/neutts-2e
+    - https://github.com/neuphonic/neutts
+  tags:
+    - text-to-speech
+    - tts
+    - emotional-tts
+    - english
+  backend: neutts
+  config_file:
+    backend: neutts
+    options:
+      - model_id:neuphonic/neutts-2e
+      - engine:2e
+      - voice:emily
+      - emotion:neutral
+    parameters:
+      model: ""
+  overrides:
+    known_usecases:
+      - tts

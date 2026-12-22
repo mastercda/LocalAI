@@ -64,6 +64,15 @@ var _ = Describe("GetBackendCapability", func() {
 		Expect(capability.DefaultUsecases).To(ContainElement(UsecaseTTS))
 	})
 
+	It("advertises NeuTTS streaming, voices and voice cloning", func() {
+		capability := GetBackendCapability("neutts")
+		Expect(capability).NotTo(BeNil())
+		Expect(capability.GRPCMethods).To(ContainElements(MethodTTS, MethodTTSStream))
+		Expect(capability.DefaultUsecases).To(ContainElement(UsecaseTTS))
+		Expect(capability.VoiceCloning).NotTo(BeNil())
+		Expect(capability.TTSVoices).To(ContainElement(TTSVoice{Name: "amelia", Language: "en_US", Gender: "female"}))
+	})
+
 	It("advertises diffusers sound generation", func() {
 		capability := GetBackendCapability("diffusers")
 		Expect(capability.GRPCMethods).To(ContainElement(MethodSoundGeneration))
