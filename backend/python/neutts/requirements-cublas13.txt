@@ -1,2 +1,4 @@
 --extra-index-url https://download.pytorch.org/whl/cu130
 neutts[torch]==2.0.0
+torch==2.10.0+cu130
+torchaudio==2.10.0+cu130

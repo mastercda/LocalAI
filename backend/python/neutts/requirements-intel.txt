@@ -1,2 +1,4 @@
 --extra-index-url https://download.pytorch.org/whl/xpu
 neutts[torch]==2.0.0
+torch==2.10.0+xpu
+torchaudio==2.10.0+xpu

@@ -30,7 +30,31 @@ local-ai --external-grpc-backends "neutts:$(pwd)/backend/python/neutts/run.sh"
 ```
 
 The install pulls `neutts[torch]==2.0.0` with the matching PyTorch wheels
-for the selected build profile.
+for the selected build profile. Pick the profile with `BUILD_TYPE` before
+installing (CPU is the default):
+
+```bash
+# CPU (also used for NeuTTS Mini 1 on any machine)
+bash install.sh
+
+# NVIDIA CUDA 12 / 13 (driver dependent)
+BUILD_TYPE=cublas CUDA_MAJOR_VERSION=12 bash install.sh
+BUILD_TYPE=cublas CUDA_MAJOR_VERSION=13 bash install.sh
+
+# AMD ROCm (e.g. Radeon 890M with ROCm)
+BUILD_TYPE=hipblas bash install.sh
+
+# Intel XPU
+BUILD_TYPE=intel bash install.sh
+
+# macOS Metal
+BUILD_TYPE=mps bash install.sh
+```
+
+There is no Vulkan profile: NeuTTS Mini 1 runs on its own CPU runtime, and
+NeuTTS-2E / legacy models use PyTorch, which has no Vulkan backend. On a
+Radeon 890M without ROCm, use the CPU profile for Mini 1; use the hipblas
+profile for NeuTTS-2E if ROCm is available.
 
 ## Model configuration
 
